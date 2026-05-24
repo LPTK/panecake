@@ -104,12 +104,21 @@ echo "==> $APP_NAME"
 # same file set as the app target of upstream's Xcode project (src/experimentations is mostly excluded)
 sources=()
 while IFS= read -r f; do sources+=("$f"); done < <(find src -name '*.swift' ! -name IOKit.swift ! -name PrivateApis.swift ! -name TabbedWindowDetection.swift | sort)
+objc_sources=()
+while IFS= read -r f; do objc_sources+=("$f"); done < <(find src -name '*.m' | sort)
 for arch in "${ARCHS[@]}"; do
+  # the Objective-C helpers declared in the bridging header are compiled here and linked into the app
+  objects=()
+  for m in ${objc_sources[@]+"${objc_sources[@]}"}; do
+    object="$OBJ/$(basename "$m" .m)-$arch.o"
+    xcrun clang -isysroot "$SDK" -target "$arch-apple-macos$MIN_MACOS" -O2 -fmodules -fobjc-arc -c "$m" -o "$object"
+    objects+=("$object")
+  done
   xcrun swiftc "${SWIFT_FLAGS[@]}" -target "$arch-apple-macos$MIN_MACOS" -module-name "$APP_NAME" -D COCOAPODS \
     -import-objc-header alt-tab-macos-Bridging-Header.h -F "$FW" -F "$SDK/System/Library/PrivateFrameworks" \
     -framework LetsMove -framework ShortcutRecorder -framework SwiftyBeaver -framework SkyLight -framework SystemConfiguration -framework Carbon \
     -Xlinker -weak_framework -Xlinker ScreenCaptureKit -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
-    -o "$OBJ/$APP_NAME-$arch" "${sources[@]}"
+    -o "$OBJ/$APP_NAME-$arch" "${sources[@]}" ${objects[@]+"${objects[@]}"}
 done
 
 echo "==> Bundle"
