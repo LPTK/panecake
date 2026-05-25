@@ -50,6 +50,7 @@
 "Applications" = "التطبيقات";
 "Are you sure you don’t want a response?" = "هل أنت متأكد بأنك لا تريد رداً؟";
 "Arrow keys" = "أزرار الأسهم";
+"Arrow keys already assigned to other actions:\n%@" = "مفاتيح الأسهم معيّنة بالفعل لإجراءات أخرى:\n%@";
 "Ask whether to send crash reports" = "اسأل قبل إرسال بلاغات التعطل";
 "Auto" = "تلقائي";
 "Auto-install updates periodically" = "تثبيت التحديثات تلقائياً بشكل دوري";

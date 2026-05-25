@@ -50,6 +50,7 @@
 "Applications" = "Ansökningar";
 "Are you sure you don’t want a response?" = "Är du säker att du inte vill ha svar?";
 "Arrow keys" = "Piltangenter";
+"Arrow keys already assigned to other actions:\n%@" = "Piltangenter är redan tilldelade andra åtgärder:\n%@";
 "Ask whether to send crash reports" = "Fråga innan felrapporter skickas";
 "Auto" = "Auto";
 "Auto-install updates periodically" = "Leta efter och installera uppdateringar automatiskt";

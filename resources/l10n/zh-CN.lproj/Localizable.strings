@@ -50,6 +50,7 @@
 "Applications" = "应用程序";
 "Are you sure you don’t want a response?" = "您确定不需要收到回复吗？";
 "Arrow keys" = "方向键";
+"Arrow keys already assigned to other actions:\n%@" = "方向键已分配给其他操作：\n%@";
 "Ask whether to send crash reports" = "询问是否发送崩溃报告";
 "Auto" = "自动";
 "Auto-install updates periodically" = "定期自动安装更新";

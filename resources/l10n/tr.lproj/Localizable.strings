@@ -50,6 +50,7 @@
 "Applications" = "Başvuru";
 "Are you sure you don’t want a response?" = "Cevap vermek istemediğinize emin misiniz?";
 "Arrow keys" = "Ok tuşları";
+"Arrow keys already assigned to other actions:\n%@" = "Ok tuşları zaten başka eylemlere atanmış:\n%@";
 "Ask whether to send crash reports" = "Çökme raporlarının ne zaman gönderileceğini sor";
 "Auto" = "Otomatik";
 "Auto-install updates periodically" = "Güncellemeleri otomatik olarak yükle";

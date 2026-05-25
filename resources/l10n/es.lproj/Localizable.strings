@@ -50,6 +50,7 @@
 "Applications" = "Aplicaciones";
 "Are you sure you don’t want a response?" = "¿Está seguro de que no desea una respuesta?";
 "Arrow keys" = "Teclas de flecha";
+"Arrow keys already assigned to other actions:\n%@" = "Teclas de flecha ya asignadas a otras acciones:\n%@";
 "Ask whether to send crash reports" = "Preguntar si se envían informes de error";
 "Auto" = "Automático";
 "Auto-install updates periodically" = "Auto instalar actualizaciones periódicamente";

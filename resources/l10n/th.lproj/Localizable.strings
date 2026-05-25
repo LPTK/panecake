@@ -50,6 +50,7 @@
 "Applications" = "แอปพลิเคชัน";
 "Are you sure you don’t want a response?" = "คุณแน่ใจหรือว่าไม่ต้องการการตอบกลับ?";
 "Arrow keys" = "ปุ่มลูกศร";
+"Arrow keys already assigned to other actions:\n%@" = "ปุ่มลูกศรถูกกำหนดให้กับการกระทำอื่นแล้ว:\n%@";
 "Ask whether to send crash reports" = "ถามก่อนส่งรายงานการขัดข้อง";
 "Auto" = "อัตโนมัติ";
 "Auto-install updates periodically" = "ติดตั้งการอัพเดตอัตโนมัติเป็นระยะ";

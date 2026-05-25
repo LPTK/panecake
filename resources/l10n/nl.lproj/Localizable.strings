@@ -50,6 +50,7 @@
 "Applications" = "Toepassingen";
 "Are you sure you don’t want a response?" = "Weet je zeker dat je geen reactie wilt?";
 "Arrow keys" = "Pijltjestoetsen";
+"Arrow keys already assigned to other actions:\n%@" = "Pijltjestoetsen zijn al toegewezen aan andere acties:\n%@";
 "Ask whether to send crash reports" = "Bevestig versturen crashrapportages";
 "Auto" = "Automatisch";
 "Auto-install updates periodically" = "Installeer regelmatig automatisch updates";

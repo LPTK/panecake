@@ -50,6 +50,7 @@
 "Applications" = "Приложения";
 "Are you sure you don’t want a response?" = "Вы уверены, что не хотите ответа?";
 "Arrow keys" = "Клавиши стрелок";
+"Arrow keys already assigned to other actions:\n%@" = "Клавиши со стрелками уже назначены другим действиям:\n%@";
 "Ask whether to send crash reports" = "Спрашивать об отправке отчетов";
 "Auto" = "Авто";
 "Auto-install updates periodically" = "Автоматически устанавливать обновления";

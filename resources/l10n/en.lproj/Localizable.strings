@@ -50,6 +50,7 @@
 "Applications" = "Applications";
 "Are you sure you don’t want a response?" = "Are you sure you don’t want a response?";
 "Arrow keys" = "Arrow keys";
+"Arrow keys already assigned to other actions:\n%@" = "Arrow keys already assigned to other actions:\n%@";
 "Ask whether to send crash reports" = "Ask whether to send crash reports";
 "Auto" = "Auto";
 "Auto-install updates periodically" = "Auto-install updates periodically";

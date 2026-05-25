@@ -50,6 +50,7 @@
 "Applications" = "앱";
 "Are you sure you don’t want a response?" = "답변을 받지 않으셔도 되나요?";
 "Arrow keys" = "방향키";
+"Arrow keys already assigned to other actions:\n%@" = "화살표 키가 이미 다른 동작에 할당되어 있습니다:\n%@";
 "Ask whether to send crash reports" = "보내기 전에 묻기";
 "Auto" = "자동";
 "Auto-install updates periodically" = "주기적으로 업데이트 자동 설치";

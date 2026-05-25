@@ -50,6 +50,7 @@
 "Applications" = "יישומים";
 "Are you sure you don’t want a response?" = "אתה בטוח שאתה לא רוצה תגובה?";
 "Arrow keys" = "מקשי חצים";
+"Arrow keys already assigned to other actions:\n%@" = "מקשי חצים כבר משויכים לפעולות אחרות:\n%@";
 "Ask whether to send crash reports" = "תמיד שאל אם לשלוח דיווח קריסה";
 "Auto" = "אוטומטי";
 "Auto-install updates periodically" = "התקן עדכונים אוטומטית על בסיס קבוע";

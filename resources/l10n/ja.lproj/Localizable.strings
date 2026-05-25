@@ -50,6 +50,7 @@
 "Applications" = "アプリケーション";
 "Are you sure you don’t want a response?" = "本当に回答を受信しなくてもよろしいですか？";
 "Arrow keys" = "カーソルキー";
+"Arrow keys already assigned to other actions:\n%@" = "矢印キーはすでに他のアクションに割り当てられています:\n%@";
 "Ask whether to send crash reports" = "クラッシュレポートを送るかどうか聞く";
 "Auto" = "自動";
 "Auto-install updates periodically" = "更新を定期的に自動インストールする";

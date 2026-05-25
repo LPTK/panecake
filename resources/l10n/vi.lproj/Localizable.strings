@@ -50,6 +50,7 @@
 "Applications" = "Các ứng dụng";
 "Are you sure you don’t want a response?" = "Bạn có chắc là không muốn nhận phản hồi?";
 "Arrow keys" = "Các phím điều hướng";
+"Arrow keys already assigned to other actions:\n%@" = "Phím mũi tên đã được gán cho các hành động khác:\n%@";
 "Ask whether to send crash reports" = "Hỏi trước khi gửi báo cáo sự cố";
 "Auto" = "Tự động";
 "Auto-install updates periodically" = "Cập nhật tự động theo chu kì";
