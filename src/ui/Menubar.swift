@@ -4,6 +4,7 @@ class Menubar {
     static var statusItem: NSStatusItem!
     static var menu: NSMenu!
     static var permissionCalloutMenuItems: [NSMenuItem]?
+    private static var isVisibleObserver: NSKeyValueObservation?
 
     static func addMenuItem(_ title: String, _ action: Selector, _ keyEquivalent: String, _ symbolName: String?, _ color: NSColor? = nil, _ target: AnyObject? = nil) {
         let item = menu.addItem(withTitle: title, action: action, keyEquivalent: keyEquivalent)
@@ -38,6 +39,20 @@ class Menubar {
         statusItem.target = self
         statusItem.button!.action = #selector(statusItemOnClick)
         statusItem.button!.sendAction(on: [.leftMouseDown, .rightMouseDown])
+        observeRemovalFromMenubar()
+    }
+
+    // The user can ⌘-drag the icon off the menubar (enabled by `.removalAllowed`). When that
+    // happens, `isVisible` flips true→false and we persist the preference. Observing here in
+    // `Menubar` rather than in `GeneralTab` means we react whether or not Settings is open.
+    static private func observeRemovalFromMenubar() {
+        statusItem.behavior = .removalAllowed
+        isVisibleObserver = statusItem.observe(\.isVisible, options: [.old, .new]) { _, change in
+            if change.oldValue == true && change.newValue == false {
+                Preferences.set("menubarIconShown", "false")
+                GeneralTab.menuIconShownToggle?.setSilently(.off)
+            }
+        }
     }
 
     // NSMenuItem.isHidden isn't reliable with custom views. We add/remove to hide/show these items

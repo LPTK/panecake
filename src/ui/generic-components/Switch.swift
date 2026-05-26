@@ -14,6 +14,16 @@ class Switch: NSButton {
         }
     }
 
+    /// Set the state without firing the target/action
+    func setSilently(_ newState: NSControl.StateValue) {
+        if #available(macOS 10.15, *) {
+            if let switchButton = switchButton as? NSSwitch {
+                switchButton.state = newState
+            }
+        }
+        super.state = newState
+    }
+
     override var isEnabled: Bool {
         didSet {
             if #available(macOS 10.15, *) {
