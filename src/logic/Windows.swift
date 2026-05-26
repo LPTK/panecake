@@ -5,8 +5,6 @@ class Windows {
     static var selectedWindowIndex = Int(0)
     static var selectedWindowTarget: String?
     static var hoveredWindowIndex: Int?
-    // we use this to track if the focused window changed while alt-tab was open
-    private static var lastFocusedWindowTarget: String?
     private static var lastWindowActivityType = WindowActivityType.none
     static var searchQuery = ""
     private static var shouldSelectBestMatchOnSearchChange = false
@@ -249,8 +247,6 @@ class Windows {
     }
 
     static func updateSelectedWindow() {
-        let focusedWindowTarget = currentFocusedWindowTarget()
-        defer { lastFocusedWindowTarget = focusedWindowTarget }
         if shouldRestoreDefaultSelectionOnSearchClear {
             shouldRestoreDefaultSelectionOnSearchClear = false
             setInitialSelectedAndHoveredWindowIndex()
@@ -267,7 +263,8 @@ class Windows {
             updateSelectedAndHoveredWindowIndex(firstVisibleIndex)
             return
         }
-        if shouldSelectFromScratch(focusedWindowTarget) {
+        // AX events can reorder the list while the switcher is shown; the user's pick is then found again by its id
+        if selectedWindowTarget == nil {
             setInitialSelectedAndHoveredWindowIndex()
             return
         }
@@ -277,20 +274,6 @@ class Windows {
 
     private static func visibleWindowIndexes() -> [Int] {
         list.indices.filter { shouldDisplay(list[$0]) }
-    }
-
-    private static func currentFocusedWindowTarget() -> String? {
-        getLastFocusedOrderWindowIndex().map { list[$0].id }
-    }
-
-    private static func shouldSelectFromScratch(_ focusedWindowTarget: String?) -> Bool {
-        selectedWindowTarget == nil || focusedWindowChangedWhileShowing(focusedWindowTarget)
-    }
-
-    private static func focusedWindowChangedWhileShowing(_ focusedWindowTarget: String?) -> Bool {
-        guard App.appIsBeingUsed, Search.normalizedQuery(searchQuery).isEmpty else { return false }
-        guard let lastFocusedWindowTarget, let focusedWindowTarget else { return false }
-        return focusedWindowTarget != lastFocusedWindowTarget
     }
 
     private static func restoreSelectionTargetIfVisible() -> Bool {
@@ -534,7 +517,6 @@ class Windows {
         if addWindowlessWindowIfNeeded {
             windows.forEach { $0.application.addWindowlessWindowIfNeeded() }
         }
-        lastFocusedWindowTarget = getLastFocusedOrderWindowIndex().map { list[$0].id }
         App.refreshOpenUiAfterExternalEvent([], windowRemoved: true)
     }
 }
