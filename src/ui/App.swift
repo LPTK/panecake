@@ -60,16 +60,16 @@ class App: NSApplication {
         ContextMenuEvents.toggle(false)
         CursorEvents.toggle(false)
         TrackpadEvents.reset()
+        hideAllTooltips()
         hideTilesPanelWithoutChangingKeyWindow()
         if !keepPreview {
             PreviewPanel.shared.orderOut(nil)
         }
-        hideAllTooltips()
         MainMenu.toggle(true)
     }
 
     /// some tooltips may not be hidden when the main window is hidden; we force it through a private API
-    private static func hideAllTooltips() {
+    static func hideAllTooltips() {
         let selector = NSSelectorFromString("abortAllToolTips")
         if NSApp.responds(to: selector) {
             NSApp.perform(selector)
