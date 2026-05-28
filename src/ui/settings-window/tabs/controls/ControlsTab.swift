@@ -707,13 +707,13 @@ class ControlsTab {
             .commandShiftTab: { shortcut in CustomRecorderControlTestable.combinedModifiersMatch(shortcut.carbonModifierFlags, UInt32(cmdKey | shiftKey)) && shortcut.carbonKeyCode == kVK_Tab },
             .commandKeyAboveTab: { shortcut in shortcut.carbonModifierFlags == cmdKey && shortcut.carbonKeyCode == kVK_ANSI_Grave },
         ]
-        var overlappingHotkeys = shortcuts.values.compactMap { atShortcut in nativeHotkeys.first { $1(atShortcut.shortcut) }?.key }
-        if overlappingHotkeys.contains(.commandTab) && !overlappingHotkeys.contains(.commandShiftTab) {
-            overlappingHotkeys.append(.commandShiftTab)
+        // a shortcut can overlap several native hotkeys (e.g. ⌘⇥ with a ⌘⇧ hold shortcut); all of them must be disabled
+        var overlappingHotkeys = Set(shortcuts.values.flatMap { atShortcut in nativeHotkeys.filter { $1(atShortcut.shortcut) }.keys })
+        if overlappingHotkeys.contains(.commandTab) {
+            overlappingHotkeys.insert(.commandShiftTab)
         }
-        let nonOverlappingHotkeys: [CGSSymbolicHotKey] = Array(Set(nativeHotkeys.keys).symmetricDifference(Set(overlappingHotkeys)))
-        setNativeCommandTabEnabled(false, overlappingHotkeys)
-        setNativeCommandTabEnabled(true, nonOverlappingHotkeys)
+        setNativeCommandTabEnabled(false, Array(overlappingHotkeys))
+        setNativeCommandTabEnabled(true, Array(Set(nativeHotkeys.keys).subtracting(overlappingHotkeys)))
     }
 
     @objc static func shortcutChangedCallback(_ sender: NSControl) {
