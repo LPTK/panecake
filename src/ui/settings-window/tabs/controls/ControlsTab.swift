@@ -460,6 +460,11 @@ class ControlsTab {
             }
         }
         syncShortcutSidebarHoverState()
+        SettingsWindow.shared?.refreshSectionSearchContent("controls")
+    }
+
+    static func sidebarRows() -> [NSView] {
+        shortcutRows + [gestureSidebarRow].compactMap { $0 }
     }
 
     private static func refreshShortcutSelection() {

@@ -311,6 +311,9 @@ private struct SettingsSectionDefinition {
     let title: String
     let systemSymbolName: String
     let view: NSView
+    /// views rebuilt after the section is built (e.g. ControlsTab's sidebar rows); their search content is re-collected
+    /// by `refreshSectionSearchContent` instead of being frozen at build time
+    var dynamicSearchRoots: (() -> [NSView])? = nil
 }
 
 private final class SettingsSearchHighlightTarget {
@@ -358,6 +361,9 @@ private final class SettingsSection {
     let anchor: NSView
     let searchableStrings: [String]
     let highlightTargets: [SettingsSearchHighlightTarget]
+    let dynamicSearchRoots: (() -> [NSView])?
+    var dynamicSearchableStrings = [String]()
+    var dynamicHighlightTargets = [SettingsSearchHighlightTarget]()
     let interSectionSpacingConstraint: NSLayoutConstraint
     let bottomSpacingConstraint: NSLayoutConstraint
     let titleTopConstraint: NSLayoutConstraint
@@ -369,6 +375,7 @@ private final class SettingsSection {
          _ anchor: NSView,
          _ searchableStrings: [String],
          _ highlightTargets: [SettingsSearchHighlightTarget],
+         _ dynamicSearchRoots: (() -> [NSView])?,
          _ interSectionSpacingConstraint: NSLayoutConstraint,
          _ bottomSpacingConstraint: NSLayoutConstraint,
          _ titleTopConstraint: NSLayoutConstraint) {
@@ -379,6 +386,7 @@ private final class SettingsSection {
         self.anchor = anchor
         self.searchableStrings = searchableStrings
         self.highlightTargets = highlightTargets
+        self.dynamicSearchRoots = dynamicSearchRoots
         self.interSectionSpacingConstraint = interSectionSpacingConstraint
         self.bottomSpacingConstraint = bottomSpacingConstraint
         self.titleTopConstraint = titleTopConstraint
@@ -386,16 +394,16 @@ private final class SettingsSection {
 
     func matches(_ query: String) -> Bool {
         if SettingsSearch.isQueryEmpty(query) { return true }
-        if searchableStrings.contains(where: { SettingsSearch.match(query, in: $0) != nil }) { return true }
-        return highlightTargets.contains { $0.hasMatch(query) }
+        if (searchableStrings + dynamicSearchableStrings).contains(where: { SettingsSearch.match(query, in: $0) != nil }) { return true }
+        return (highlightTargets + dynamicHighlightTargets).contains { $0.hasMatch(query) }
     }
 
     func highlightMatches(_ query: String) {
-        highlightTargets.forEach { $0.updateHighlight(query) }
+        (highlightTargets + dynamicHighlightTargets).forEach { $0.updateHighlight(query) }
     }
 
     func clearHighlights() {
-        highlightTargets.forEach { $0.clear() }
+        (highlightTargets + dynamicHighlightTargets).forEach { $0.clear() }
     }
 }
 
@@ -552,6 +560,7 @@ class SettingsWindow: NSWindow {
         setupContentPane()
         sectionDefinitions().forEach { addSection($0) }
         refreshControlsFromSettings()
+        sections.forEach { refreshSectionSearchContent($0.id) }
         applySearch("")
     }
 
@@ -713,7 +722,7 @@ class SettingsWindow: NSWindow {
     private func sectionDefinitions() -> [SettingsSectionDefinition] {
         [
             SettingsSectionDefinition(id: "appearance", title: NSLocalizedString("Appearance", comment: ""), systemSymbolName: "paintpalette", view: AppearanceTab.initTab()),
-            SettingsSectionDefinition(id: "controls", title: NSLocalizedString("Controls", comment: ""), systemSymbolName: "command", view: ControlsTab.initTab()),
+            SettingsSectionDefinition(id: "controls", title: NSLocalizedString("Controls", comment: ""), systemSymbolName: "command", view: ControlsTab.initTab(), dynamicSearchRoots: ControlsTab.sidebarRows),
             SettingsSectionDefinition(id: "general", title: NSLocalizedString("General", comment: ""), systemSymbolName: "gearshape", view: GeneralTab.initTab()),
             SettingsSectionDefinition(id: "exceptions", title: NSLocalizedString("Exceptions", comment: ""), systemSymbolName: "hand.raised", view: ExceptionsTab.initTab()),
         ]
@@ -758,7 +767,8 @@ class SettingsWindow: NSWindow {
         ])
         sectionsStack.addArrangedSubview(container)
         container.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
-        let (searchableStrings, highlightTargets) = collectSearchContent(sectionTitle, definition.view)
+        let skippedViews = definition.dynamicSearchRoots?() ?? []
+        let (searchableStrings, highlightTargets) = collectSearchContent(sectionTitle, definition.view, skippedViews)
         let section = SettingsSection(definition.id,
                                       definition.title,
                                       sidebarImage(definition),
@@ -766,6 +776,7 @@ class SettingsWindow: NSWindow {
                                       sectionTitle,
                                       searchableStrings,
                                       highlightTargets,
+                                      definition.dynamicSearchRoots,
                                       interSectionSpacingConstraint,
                                       spacerHeightConstraint,
                                       titleTopConstraint)
@@ -782,20 +793,35 @@ class SettingsWindow: NSWindow {
         }
     }
 
-    private func collectSearchContent(_ sectionTitle: NSTextField, _ root: NSView) -> ([String], [SettingsSearchHighlightTarget]) {
+    /// re-collects the search content of the views a section rebuilds after it's built, so they stay searchable
+    func refreshSectionSearchContent(_ id: String) {
+        guard let section = sections.first(where: { $0.id == id }), let roots = section.dynamicSearchRoots?() else { return }
+        var textValues = [String]()
+        var highlightTargets = [SettingsSearchHighlightTarget]()
+        roots.forEach { collectSearchContent($0, &textValues, &highlightTargets, []) }
+        section.clearHighlights()
+        section.dynamicSearchableStrings = Array(Set(textValues))
+        section.dynamicHighlightTargets = highlightTargets
+        guard !SettingsSearch.isQueryEmpty(searchField.stringValue) else { return }
+        applySearch(searchField.stringValue)
+    }
+
+    private func collectSearchContent(_ sectionTitle: NSTextField, _ root: NSView, _ skippedViews: [NSView]) -> ([String], [SettingsSearchHighlightTarget]) {
         var textValues = [String]()
         var highlightTargets = [SettingsSearchHighlightTarget]()
         textValues.append(sectionTitle.stringValue)
         if let target = highlightTarget(sectionTitle) {
             highlightTargets.append(target)
         }
-        collectSearchContent(root, &textValues, &highlightTargets)
+        collectSearchContent(root, &textValues, &highlightTargets, skippedViews)
         return (Array(Set(textValues)), highlightTargets)
     }
 
     private func collectSearchContent(_ root: NSView,
                                       _ textValues: inout [String],
-                                      _ highlightTargets: inout [SettingsSearchHighlightTarget]) {
+                                      _ highlightTargets: inout [SettingsSearchHighlightTarget],
+                                      _ skippedViews: [NSView]) {
+        guard !skippedViews.contains(where: { $0 === root }) else { return }
         if let textField = root as? NSTextField {
             let value = textField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             if !value.isEmpty {
@@ -856,7 +882,7 @@ class SettingsWindow: NSWindow {
                 textValues.append(value)
             }
         }
-        root.subviews.forEach { collectSearchContent($0, &textValues, &highlightTargets) }
+        root.subviews.forEach { collectSearchContent($0, &textValues, &highlightTargets, skippedViews) }
     }
 
     private func highlightTarget(_ textField: NSTextField) -> SettingsSearchHighlightTarget? {
