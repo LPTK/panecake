@@ -49,7 +49,7 @@ class Windows {
         let windowsOnCurrentSpace = list.filter { !$0.isWindowlessApp }
         for window in windowsOnCurrentSpace {
             guard let wid = window.cgWindowId, let axUiElement = window.axUiElement else { continue }
-            AXCallScheduler.shared.schedule(key: "wid-\(wid)", context: window.debugId, pid: window.application.pid) { [weak window] in
+            AXCallScheduler.shared.schedule(key: "wid-\(wid)-geometry", context: window.debugId, pid: window.application.pid) { [weak window] in
                 guard let window else { return }
                 // we reuse existing code, to update .isFullscreen, as if there was a kAXWindowResizedNotification
                 try AccessibilityEvents.handleEventWindow(kAXWindowResizedNotification, wid, window.application.pid, axUiElement)
@@ -506,8 +506,8 @@ class Windows {
         }
         for w in windows {
             if let wid = w.cgWindowId {
-                AXCallScheduler.shared.removeEntry(key: "wid-\(wid)")
-                Applications.windowListUpdateThrottler.removeEntry(withKey: "\(wid)")
+                AXCallScheduler.shared.removeEntries(withPrefix: "wid-\(wid)-")
+                Applications.windowAttributesThrottler.removeEntries(withPrefix: "\(wid)-")
             }
             // when a tabbed window is removed, update its former siblings' tab group
             if let siblingWids = w.tabbedSiblingWids {

@@ -25,7 +25,7 @@ class App: NSApplication {
     private static var pendingShowSettingsWindow = false
     // don't queue multiple delayed rebuildUi() calls
     private static var delayedDisplayScheduled = 0
-    private static let refreshOpenUiThrottler = Throttler(delayInMs: 200)
+    private static let switcherUiRefreshThrottler = Throttler(delayInMs: 200)
 
     override init() {
         super.init()
@@ -270,7 +270,7 @@ class App: NSApplication {
 
     static func refreshOpenUiAfterExternalEvent(_ windowsToScreenshot: [Window], windowRemoved: Bool = false) {
         Windows.refreshThumbnailsAsync(windowsToScreenshot, .refreshUiAfterExternalEvent, windowRemoved: windowRemoved)
-        refreshOpenUiThrottler.throttleOrProceed {
+        switcherUiRefreshThrottler.throttleOrProceed {
             guard appIsBeingUsed else { return }
             if !Windows.updatesBeforeShowing() { hideUi(); return }
             refreshUi(true)
