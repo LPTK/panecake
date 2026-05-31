@@ -28,7 +28,7 @@
 "Also select windows using:" = "בחר חלון גם באמצעות:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab קרס בפעם האחרונה שהשתמשת בו. שליחה של דיווח קריסה יעזור לתקן את הבעיה";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "Alttab מוגדר כעת להציג יישומים.הגדרה זו זמינה רק כאשר AltTab מוגדר להצגת Windows.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab פועל ללא הרשאות הקלטת מסך. תצוגות מקדימות לא יופיעו.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab פועל ללא הרשאות הקלטת מסך. %@ לא יוצגו.";
 "AltTab needs some permissions" = "‫AltTab צריך הרשאות מסוימות";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "Alttab תראה אם ​​החלון ממזער כרגע או מסך מלא עם סמל סטטוס.";
 "Always" = "תמיד";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "הרשאה זו דרושה כדי להציג תמונות ממוזערות וכותרות של החלונות הפתוחים";
 "This permission is needed to show thumbnails and preview of open windows" = "נדרשת הרשאה זו כדי להציג תמונות ממוזערות ותצוגה מקדימה של חלונות פתוחים";
 "Thumbnails" = "תמונות ממוזערות";
+"Thumbnails and window previews" = "תמונות ממוזערות ותצוגות מקדימות של חלונות";
 "Title" = "כותרת";
 "Title truncation" = "גיזום כותרות";
 "Titles" = "כותרות";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "רוחב מקסימלי של חלון בטור:";
 "Window min width in row:" = "רוחב מינימלי של חלון בטור:";
 "Window order:" = "סדר חלונות:";
+"Window previews" = "תצוגות מקדימות של חלונות";
 "Window Title" = "כותרת חלון";
 "Window title contains" = "כותרת החלון מכילה";
 "Window title font size:" = "גודל כותרת חלון:";

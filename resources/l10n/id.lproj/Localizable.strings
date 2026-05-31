@@ -28,7 +28,7 @@
 "Also select windows using:" = "Juga pilih jendela menggunakan:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab macet terakhir kali Anda menggunakannya. Mengirim laporan kerusakan akan membantu menyelesaikan masalah";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "Alttab saat ini diatur untuk menampilkan aplikasi.Pengaturan ini hanya tersedia saat Alttab diatur untuk menampilkan Windows.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab berjalan tanpa izin Perekaman Layar. Gambar mini tidak akan muncul.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab berjalan tanpa izin Perekaman Layar. %@ tidak akan ditampilkan.";
 "AltTab needs some permissions" = "AltTab membutuhkan beberapa izin";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "Alttab akan menunjukkan jika jendela saat ini diminimalkan atau layar penuh dengan ikon status.";
 "Always" = "Selalu";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "Izin ini diperlukan untuk menampilkan tangkapan layar dan judul jendela yang terbuka";
 "This permission is needed to show thumbnails and preview of open windows" = "Izin ini diperlukan untuk menampilkan gambar mini dan pratinjau jendela yang terbuka";
 "Thumbnails" = "Thumbnails";
+"Thumbnails and window previews" = "Gambar mini dan pratinjau jendela";
 "Title" = "Judul";
 "Title truncation" = "Pemotongan judul";
 "Titles" = "Judul";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "Lebar maks jendela dalam baris:";
 "Window min width in row:" = "Lebar minimal jendela dalam baris:";
 "Window order:" = "Urutan jendela:";
+"Window previews" = "Pratinjau jendela";
 "Window Title" = "Judul jendela";
 "Window title contains" = "Judul jendela mengandung";
 "Window title font size:" = "Ukuran font judul jendela:";

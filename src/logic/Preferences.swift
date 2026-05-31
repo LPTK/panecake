@@ -211,6 +211,20 @@ class Preferences {
 
     static var all: [String: Any] { UserDefaults.standard.persistentDomain(forName: App.bundleIdentifier)! }
 
+    /// Which Screen-Recording-dependent features the settings rely on: the Thumbnails appearance style (window
+    /// screenshots) and/or the "preview selected window" overlay. When none is used, the menubar callout about the
+    /// missing permission is pointless and is hidden (see #5623)
+    static var screenRecordingDependentFeatures: PermissionCallout.DependentFeatures {
+        let usesThumbnails = appearanceStyle == .thumbnails
+        let usesPreviews = previewSelectedWindow && !onlyShowApplications()
+        switch (usesThumbnails, usesPreviews) {
+            case (true, true): return .both
+            case (true, false): return .thumbnails
+            case (false, true): return .previews
+            case (false, false): return .none
+        }
+    }
+
     static func onlyShowApplications() -> Bool {
         return Preferences.showAppsOrWindows == .applications && Preferences.appearanceStyle != .thumbnails
     }

@@ -133,13 +133,17 @@ for name in ShortcutRecorder LetsMove SwiftyBeaver; do
 done
 RES="$APP/Contents/Resources"
 cp resources/icons/app/app.icns resources/icons/menubar/*.png resources/illustrations/* docs/acknowledgments.md docs/contributors.md "$RES/"
-# translations come from upstream; the app's name in them is replaced with ours
+# translations come from upstream; the app's name in them is replaced with ours. Strings a language lacks (upstream
+# only translates new strings in some languages) get their English value, so the app's name is replaced in them too
 python3 - resources/l10n "$RES" <<'EOF'
 import pathlib, plistlib, re, subprocess, sys
 source, destination = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+def load(strings):
+    return plistlib.loads(subprocess.run(["plutil", "-convert", "xml1", "-o", "-", str(strings)], check=True, capture_output=True).stdout)
 for strings in sorted(source.glob("*.lproj/*.strings")):
-    xml = subprocess.run(["plutil", "-convert", "xml1", "-o", "-", str(strings)], check=True, capture_output=True).stdout
-    table = {key: re.sub(r"(?i)alt-?tab", "Panecake", value) for key, value in plistlib.loads(xml).items()}
+    english = source / "en.lproj" / strings.name
+    table = {**(load(english) if english.exists() else {}), **load(strings)}
+    table = {key: re.sub(r"(?i)alt-?tab", "Panecake", value) for key, value in table.items()}
     out = destination / strings.parent.name / strings.name
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(plistlib.dumps(table, fmt=plistlib.FMT_BINARY))

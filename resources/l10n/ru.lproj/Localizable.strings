@@ -28,7 +28,7 @@
 "Also select windows using:" = "Также выбирать окна, используя:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab аварийно завершился в последний раз, когда вы его использовали. Отправка отчета поможет исправить проблему";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTab в настоящее время настроен на показ приложений. Этот параметр доступен только тогда, когда AltTab настроен на показ окон.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab запущен без разрешения на запись экрана. Миниатюры окон не будут видны.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab работает без разрешения на запись экрана. %@ не будут отображаться.";
 "AltTab needs some permissions" = "AltTab требуются некоторые разрешения";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab покажет значком, если окно свернуто или развернуто на весь экран.";
 "Always" = "Всегда";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "Это разрешение нужно для показа скриншотов и заголовков открытых окон";
 "This permission is needed to show thumbnails and preview of open windows" = "Это разрешение необходимо для отображения миниатюр открытых окон";
 "Thumbnails" = "Миниатюры";
+"Thumbnails and window previews" = "Миниатюры и превью окон";
 "Title" = "Заголовок";
 "Title truncation" = "Обрезка заголовка";
 "Titles" = "Заголовки";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "Максимальная ширина эскиза в ряду:";
 "Window min width in row:" = "Минимальная ширина эскиза в ряду:";
 "Window order:" = "Порядок окон:";
+"Window previews" = "Превью окон";
 "Window Title" = "Заголовок окна";
 "Window title contains" = "Заголовок окна содержит";
 "Window title font size:" = "Размер заголовка:";

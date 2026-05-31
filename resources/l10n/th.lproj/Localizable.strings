@@ -28,7 +28,7 @@
 "Also select windows using:" = "เลือกหน้าต่างโดยใช้:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab เกิดปัญหาครั้งสุดท้ายที่คุณใช้ การส่งรายงานการขัดข้องจะช่วยแก้ไขปัญหาได้";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "ขณะนี้ Alttab ถูกตั้งค่าให้แสดงแอปพลิเคชันการตั้งค่านี้จะใช้ได้เฉพาะเมื่อมีการตั้งค่า Alttab เพื่อแสดง Windows";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "ยังไม่ได้อนุญาตให้บันทึกหน้าจอ ไม่สามารถแสดงตัวอย่างหน้าต่างได้";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab กำลังทำงานโดยไม่มีสิทธิ์การบันทึกหน้าจอ %@จะไม่แสดง";
 "AltTab needs some permissions" = "AltTab ต้องการได้รับการอนุญาตบางอย่าง";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab จะแสดงว่าหน้าต่างถูกย่อหรือเต็มหน้าจอด้วยไอคอนสถานะ";
 "Always" = "ทุกครั้ง";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "การอนุญาตนี้จำเป็นสำหรับการแสดงภาพหน้าต่างและชื่อของหน้าต่างที่เปิดอยู่";
 "This permission is needed to show thumbnails and preview of open windows" = "การอนุญาตนี้จำเป็นสำหรับการแสดงตัวอย่างหน้าต่างที่เปิดอยู่";
 "Thumbnails" = "รูปขนาดย่อ";
+"Thumbnails and window previews" = "ภาพย่อและตัวอย่างหน้าต่าง";
 "Title" = "รายการชื่อ";
 "Title truncation" = "การตัดชื่อ";
 "Titles" = "ชื่อเรื่อง";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "ความกว้างสูงสุดของหน้าต่างในแถว:";
 "Window min width in row:" = "ความกว้างต่ำสุดของหน้าต่างในแถว:";
 "Window order:" = "ลำดับหน้าต่าง:";
+"Window previews" = "ตัวอย่างหน้าต่าง";
 "Window Title" = "ชื่อหน้าต่าง";
 "Window title contains" = "ชื่อหน้าต่างประกอบด้วย";
 "Window title font size:" = "ขนาดชื่อของหน้าต่าง:";

@@ -28,7 +28,7 @@
 "Also select windows using:" = "次の機能を使い、ウィンドウを選択：";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTabはあなたが最後に使用した際にクラッシュしました。クラッシュレポートの送信は、問題の改善につながります。";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTabは現在、アプリケーションを表示するように設定されています。この設定は、AltTabがWindowsを表示するように設定されている場合にのみ使用できます。";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTabには画面収録の許可が与えられていません。サムネイルは表示されません。";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab は画面収録の権限なしで動作しています。%@は表示されません。";
 "AltTab needs some permissions" = "AltTabが許可を求めています。";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTabは、現在、ウィンドウが最小化されているか、ステータスアイコンを備えたフルスクリーンであるかどうかを示します。";
 "Always" = "常に";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "こちらの許可は、スクリーンショットと開いているウィンドウを表示するのに必要です。";
 "This permission is needed to show thumbnails and preview of open windows" = "こちらの許可は、サムネイルの表示および開いているウィンドウのプレビューの表示のために必要です。";
 "Thumbnails" = "サムネイル";
+"Thumbnails and window previews" = "サムネイルとウィンドウプレビュー";
 "Title" = "タイトル";
 "Title truncation" = "タイトルの切り捨て";
 "Titles" = "タイトル";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "列に表示される最大ウィンドウ幅：";
 "Window min width in row:" = "列に表示される最小ウィンドウ幅：";
 "Window order:" = "ウインドウの並び：";
+"Window previews" = "ウィンドウプレビュー";
 "Window Title" = "ウィンドウタイトル";
 "Window title contains" = "ウィンドウタイトルが以下を含む場合";
 "Window title font size:" = "ウィンドウに表示されるタイトルフォントサイズ：";

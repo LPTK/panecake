@@ -4,6 +4,7 @@ class Menubar {
     static var statusItem: NSStatusItem!
     static var menu: NSMenu!
     static var permissionCalloutMenuItems: [NSMenuItem]?
+    private static var permissionCallout: PermissionCallout?
     private static var isVisibleObserver: NSKeyValueObservation?
 
     static func addMenuItem(_ title: String, _ action: Selector, _ keyEquivalent: String, _ symbolName: String?, _ color: NSColor? = nil, _ target: AnyObject? = nil) {
@@ -21,7 +22,9 @@ class Menubar {
         menu = NSMenu()
         menu.title = App.name // perf: prevent going through expensive code-path within appkit
         let permissionCalloutMenuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-        permissionCalloutMenuItem.view = PermissionCallout()
+        let callout = PermissionCallout()
+        permissionCallout = callout
+        permissionCalloutMenuItem.view = callout
         let calloutSeparator = NSMenuItem.separator()
         permissionCalloutMenuItems = [permissionCalloutMenuItem, calloutSeparator]
         addMenuItem(NSLocalizedString("Show", comment: "Menubar option"), #selector(App.showUiFromShortcut0), "", "eye", nil, App.self)
@@ -55,6 +58,18 @@ class Menubar {
         }
     }
 
+    // The callout is only useful when the user lacks Screen Recording AND has settings that need it
+    // (Thumbnails style or window previews). Users who skipped the permission but use neither aren't
+    // nagged (see #5623). Its copy names whichever of the two features are actually affected, so we
+    // refresh the text before showing it. Re-evaluated on permission ticks and on each menu open
+    // (settings can change).
+    static func refreshPermissionCallout() {
+        let dependentFeatures = Preferences.screenRecordingDependentFeatures
+        let show = ScreenRecordingPermission.status != .granted && dependentFeatures != .none
+        if show { permissionCallout?.update(dependentFeatures) }
+        togglePermissionCallout(show)
+    }
+
     // NSMenuItem.isHidden isn't reliable with custom views. We add/remove to hide/show these items
     static func togglePermissionCallout(_ show: Bool) {
         permissionCalloutMenuItems?.enumerated().forEach { offset, element in
@@ -72,6 +87,7 @@ class Menubar {
         if let type = NSApp.currentEvent?.type, type != .leftMouseDown {
             App.showUiFromShortcut0()
         } else {
+            refreshPermissionCallout()
             statusItem.popUpMenu(Menubar.menu)
         }
     }
@@ -98,8 +114,17 @@ class Menubar {
 }
 
 class PermissionCallout: StackView {
+    enum DependentFeatures {
+        case none
+        case thumbnails
+        case previews
+        case both
+    }
+
+    private var label: NSTextField!
+
     convenience init() {
-        let label = NSTextField(wrappingLabelWithString: NSLocalizedString("AltTab is running without Screen Recording permissions. Thumbnails won’t show.", comment: "Menubar callout"))
+        let label = NSTextField(wrappingLabelWithString: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         label.textColor = .white
         label.preferredMaxLayoutWidth = 250
@@ -113,7 +138,29 @@ class PermissionCallout: StackView {
             App.restart()
         }
         self.init([label, button], .vertical, true, top: 8, right: 15, bottom: 10, left: 15)
+        self.label = label
         wantsLayer = true
         layer!.backgroundColor = NSColor.purple.cgColor
+    }
+
+    // Name only the feature(s) the user actually enabled, so we never promise back a feature they
+    // don't use. The wrapped label's height depends on the message, so re-fit after setting it.
+    func update(_ dependentFeatures: DependentFeatures) {
+        label.stringValue = PermissionCallout.message(dependentFeatures)
+        fit()
+    }
+
+    // One reusable sentence template + a feature subject inserted at `%@`, so translators localize the
+    // shared sentence once and only the subject varies. `.none` is unreachable here — the callout is
+    // hidden when no feature needs it.
+    static func message(_ dependentFeatures: DependentFeatures) -> String {
+        let subject: String
+        switch dependentFeatures {
+            case .thumbnails: subject = NSLocalizedString("Thumbnails", comment: "")
+            case .previews: subject = NSLocalizedString("Window previews", comment: "Menubar callout subject: the preview-selected-window feature")
+            case .both: subject = NSLocalizedString("Thumbnails and window previews", comment: "Menubar callout subject")
+            case .none: return ""
+        }
+        return String(format: NSLocalizedString("AltTab is running without Screen Recording permissions. %@ won’t show.", comment: "Menubar callout. %@ is one or more feature names, e.g. Thumbnails"), subject)
     }
 }

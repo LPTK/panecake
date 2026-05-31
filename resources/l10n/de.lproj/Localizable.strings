@@ -28,7 +28,7 @@
 "Also select windows using:" = "Fenster auch auswählen mit:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab ist bei der letzten Verwendung abgestürzt. Das Senden von Absturzberichten hilft bei der Fehlerbehebung";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTab zeigt derzeit Anwendungen an. Diese Einstellung ist nur verfügbar, wenn AltTab so eingestellt ist, dass Fenster angezeigt werden.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab läuft ohne Bildschirmaufzeichnungs-Berechtigungen. Vorschaubilder werden nicht angezeigt.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab läuft ohne die Berechtigung für Bildschirmaufnahme. %@ werden nicht angezeigt.";
 "AltTab needs some permissions" = "AltTab braucht einige Berechtigungen";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab zeigt mit Hilfe eines Statussymbols an, ob das Fenster derzeit minimiert oder im Vollbildmodus ist.";
 "Always" = "Immer";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "Diese Berechtigung ist nötig, um eine Vorschau der geöffneten Fenster samt deren Titel anzuzeigen";
 "This permission is needed to show thumbnails and preview of open windows" = "Diese Berechtigung ist erforderlich, um Miniaturansichten und Vorschauen geöffneter Fenster anzuzeigen.";
 "Thumbnails" = "Vorschaubilder";
+"Thumbnails and window previews" = "Miniaturen und Fenstervorschauen";
 "Title" = "Titel";
 "Title truncation" = "Titelkürzung";
 "Titles" = "Titel";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "Maximale Fensterbreite in Zeile:";
 "Window min width in row:" = "Minimale Fensterbreite in Zeile:";
 "Window order:" = "Reihenfolge der Fenster:";
+"Window previews" = "Fenstervorschauen";
 "Window Title" = "Fenstertitel";
 "Window title contains" = "Fenstertitel enthält";
 "Window title font size:" = "Schriftgröße des Fenstertitels:";

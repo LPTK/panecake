@@ -28,7 +28,7 @@
 "Also select windows using:" = "Bunları kullanan pencereleri de seç:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "Son sefer AltTab çöktü. Çökme raporlarını göndermek, hataların düzeltilmesine yardımcı olur";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTab şu anda uygulamaları gösterecek şekilde ayarlanmıştır.Bu ayar yalnızca AltTab Windows'u gösterecek şekilde ayarlandığında kullanılabilir.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab, Ekran Kaydı izinleri olmadan çalışıyor. Küçük esimler gösterilmeyecek.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab, Ekran Kaydı izinleri olmadan çalışıyor. %@ gösterilmeyecek.";
 "AltTab needs some permissions" = "AltTab'ın bir kaç izne ihtiyacı var";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab, pencerenin şu anda en aza indirilmiş mi yoksa bir durum simgesiyle tam ekran olup olmadığını gösterecektir.";
 "Always" = "Her zaman";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "Bu izin, açık pencerelerin başlıklarını ve önizlemeleri görebilmeniz için gerekiyor";
 "This permission is needed to show thumbnails and preview of open windows" = "Açık pencerelerin küçük resimlerini ve önizlemesini göstermek için bu izin gereklidir.";
 "Thumbnails" = "Küçük resimler";
+"Thumbnails and window previews" = "Küçük resimler ve pencere önizlemeleri";
 "Title" = "Başlık";
 "Title truncation" = "Başlık kesilmesi";
 "Titles" = "Başlıklar";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "Azami pencere genişliği:";
 "Window min width in row:" = "Asgari pencere genişliği:";
 "Window order:" = "Pencere sırası:";
+"Window previews" = "Pencere önizlemeleri";
 "Window Title" = "Pencere başlığı";
 "Window title contains" = "Pencere başlığı şunu içerir";
 "Window title font size:" = "Pencere başlığı yazı boyutu:";

@@ -28,7 +28,7 @@
 "Also select windows using:" = "亦可以使用以下方式選擇視窗：";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab 在你上次使用時故障了。傳送死機報告將會有助於解決問題";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTab 現時設定為顯示應用程式。僅當 AltTab 設定為顯示視窗時，才可以使用此設定。";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab 正以無螢幕錄製權限執行。不會顯示縮圖。";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab 正在執行,但未取得螢幕錄製權限。將不會顯示%@。";
 "AltTab needs some permissions" = "AltTab 需要一些權限";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab 將顯示視窗當前是縮到最細還是全螢幕，並顯示狀態圖示。";
 "Always" = "總是";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "需要此權限來顯示開啟視窗的螢幕截圖與標題";
 "This permission is needed to show thumbnails and preview of open windows" = "需要此權限來顯示已開啟視窗的縮圖與預覽";
 "Thumbnails" = "縮圖";
+"Thumbnails and window previews" = "縮圖和視窗預覽";
 "Title" = "標題";
 "Title truncation" = "標題截斷";
 "Titles" = "標題";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "每列視窗的最大寬度：";
 "Window min width in row:" = "每列視窗的最小寬度：";
 "Window order:" = "視窗順序：";
+"Window previews" = "視窗預覽";
 "Window Title" = "視窗標題";
 "Window title contains" = "視窗標題包含";
 "Window title font size:" = "視窗標題字體大小：";

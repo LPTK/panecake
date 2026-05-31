@@ -28,7 +28,7 @@
 "Also select windows using:" = "窗口选择方式：";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab 在您上次使用时崩溃了，发送崩溃报告将有助于解决问题";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTab目前设置为显示应用程序。仅当AltTab设置为显示窗口时，此设置才可用。";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab未获得录制屏幕权限，预览图不会显示。";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab 正在运行但未获得屏幕录制权限。%@将无法显示。";
 "AltTab needs some permissions" = "AltTab 需要获取一些隐私权限";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab将显示窗口当前使用状态图标的窗口是最小化的还是全屏的。";
 "Always" = "总是";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "需要此权限以显示窗口截屏与标题";
 "This permission is needed to show thumbnails and preview of open windows" = "需要这个权限以显示缩略图和打开的窗口的预览";
 "Thumbnails" = "缩略图";
+"Thumbnails and window previews" = "缩略图和窗口预览";
 "Title" = "标题";
 "Title truncation" = "标题截断";
 "Titles" = "标题";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "每行窗口最大宽度：";
 "Window min width in row:" = "每行窗口最小宽度：";
 "Window order:" = "窗口顺序：";
+"Window previews" = "窗口预览";
 "Window Title" = "窗口标题";
 "Window title contains" = "窗口标题包含";
 "Window title font size:" = "窗口标题字号：";

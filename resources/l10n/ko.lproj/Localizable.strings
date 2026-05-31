@@ -28,7 +28,7 @@
 "Also select windows using:" = "또한 다음을 이용해 윈도우를 선택하기:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab의 충돌이 감지되었습니다. 충돌 보고서를 보내면 이 문제를 해결하는데 도움이 될 수 있습니다";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "현재 AltTab이 앱을 표시하도록 설정되어 있습니다. 이 설정은 AltTab이 윈도우를 표시하도록 설정한 경우에만 이용할 수 있습니다.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab이 화면 녹화 권한 없이 동작합니다. 썸네일이 표시되지 않습니다.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab이 화면 녹화 권한 없이 실행 중입니다. %@이(가) 표시되지 않습니다.";
 "AltTab needs some permissions" = "AltTab이 권한을 필요로 합니다";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab이 상태 아이콘으로 윈도우가 최소화 상태인지 전체 화면 상태인지 표시합니다.";
 "Always" = "항상";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "이 권한은 열린 윈도우의 스크린샷과 제목을 표시하는 데에 필요합니다";
 "This permission is needed to show thumbnails and preview of open windows" = "이 권한은 열린 윈도우의 썸네일 및 미리보기를 표시하는 데에 필요합니다";
 "Thumbnails" = "썸네일";
+"Thumbnails and window previews" = "썸네일 및 윈도우 미리보기";
 "Title" = "제목";
 "Title truncation" = "제목 끊기";
 "Titles" = "제목";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "한 줄 내의 윈도우 최대 너비:";
 "Window min width in row:" = "한 줄 내의 윈도우 최소 너비:";
 "Window order:" = "윈도우 정렬:";
+"Window previews" = "윈도우 미리보기";
 "Window Title" = "윈도우 제목";
 "Window title contains" = "윈도우 제목에 다음을 포함";
 "Window title font size:" = "윈도우 제목 서체 크기:";

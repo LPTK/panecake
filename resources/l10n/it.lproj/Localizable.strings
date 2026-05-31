@@ -28,7 +28,7 @@
 "Also select windows using:" = "Seleziona le finestre usando anche:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab si è arrestato in modo anomalo. L'invio di una segnalazione potrebbe aiutare a risolvere il problema.";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTab è attualmente impostato per mostrare le applicazioni. Questa impostazione è disponibile solo quando AltTab è impostato per mostrare le singole finestre.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "L'app non è autorizzata a registrare lo schermo: le miniature non saranno disponibili.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab è in esecuzione senza i permessi di Registrazione schermo. %@ non verranno mostrate.";
 "AltTab needs some permissions" = "AltTab richiede alcuni permessi";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "Un'icona indicherà se la finestra è minimizzata o a schermo intero.";
 "Always" = "Sempre";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "Questo permesso è necessario per mostrare le anteprime e i titoli delle finestre.";
 "This permission is needed to show thumbnails and preview of open windows" = "Questa autorizzazione è necessaria per mostrare miniature e anteprime delle finestre aperte";
 "Thumbnails" = "Miniature";
+"Thumbnails and window previews" = "Miniature e anteprime delle finestre";
 "Title" = "Titolo";
 "Title truncation" = "Troncamento del titolo";
 "Titles" = "Titoli";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "Larghezza massima finestra in riga:";
 "Window min width in row:" = "Larghezza minima finestra in riga:";
 "Window order:" = "Ordine delle finestre:";
+"Window previews" = "Anteprime delle finestre";
 "Window Title" = "Titolo della finestra";
 "Window title contains" = "Il titolo della finestra contiene";
 "Window title font size:" = "Dimensioni del titolo della finestra:";

@@ -28,7 +28,7 @@
 "Also select windows using:" = "Also select windows using:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab is running without Screen Recording permissions. Thumbnails won’t show.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab is running without Screen Recording permissions. %@ won’t show.";
 "AltTab needs some permissions" = "AltTab needs some permissions";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab will show if the window is currently minimized or fullscreen with a status icon.";
 "Always" = "Always";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "This permission is needed to show screenshots and titles of open windows";
 "This permission is needed to show thumbnails and preview of open windows" = "This permission is needed to show thumbnails and preview of open windows";
 "Thumbnails" = "Thumbnails";
+"Thumbnails and window previews" = "Thumbnails and window previews";
 "Title" = "Title";
 "Title truncation" = "Title truncation";
 "Titles" = "Titles";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "Window max width in row:";
 "Window min width in row:" = "Window min width in row:";
 "Window order:" = "Window order:";
+"Window previews" = "Window previews";
 "Window Title" = "Window Title";
 "Window title contains" = "Window title contains";
 "Window title font size:" = "Window title font size:";

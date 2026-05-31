@@ -28,7 +28,7 @@
 "Also select windows using:" = "Também selecionar janelas usando:";
 "AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab falhou na última utilização. Enviar um relatório de falha pode ajudar a consertá-lo";
 "AltTab is currently set to show Applications. This setting is only available when AltTab is set to show Windows." = "Atualmente, o AltTab está definido para mostrar aplicações. Essa configuração está disponível apenas quando o AltTab está definido para mostrar janelas.";
-"AltTab is running without Screen Recording permissions. Thumbnails won’t show." = "AltTab está sendo executado sem a permissão de Gravação da Tela. As miniaturas não serão mostradas.";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "O AltTab está em execução sem permissão de Gravação de Tela. %@ não serão exibidas.";
 "AltTab needs some permissions" = "AltTab precisa de algumas permissões";
 "AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab mostrará se a janela estiver minimizada ou em tela cheia com um ícone de status.";
 "Always" = "Sempre";
@@ -257,6 +257,7 @@
 "This permission is needed to show screenshots and titles of open windows" = "Esta permissão é necessária para exibir pré-visualizações e títulos das janelas abertas";
 "This permission is needed to show thumbnails and preview of open windows" = "Esta permissão é necessária para mostrar as miniaturas e pré-visualização das janelas abertas";
 "Thumbnails" = "Miniaturas";
+"Thumbnails and window previews" = "Miniaturas e pré-visualizações de janela";
 "Title" = "Título";
 "Title truncation" = "Truncar título";
 "Titles" = "Títulos";
@@ -287,6 +288,7 @@
 "Window max width in row:" = "Largura máxima da janela na linha:";
 "Window min width in row:" = "Largura mínima da janela na linha:";
 "Window order:" = "Ordem das janelas:";
+"Window previews" = "Pré-visualizações de janela";
 "Window Title" = "Título da janela";
 "Window title contains" = "O título da janela contém";
 "Window title font size:" = "Tamanho da fonte do título da aplicação:";
