@@ -173,7 +173,8 @@ class WindowCaptureScreenshotsPrivateApi {
     }
 
     private static func oneTimeCapture(_ wid: CGWindowID) -> CGImage? {
-        guard !App.isTerminating else { return nil }
+        // capturing while the screen is locked can block unlocking it with an Apple Watch (upstream #5713)
+        guard !App.isTerminating, App.appIsBeingUsed || !SleepWakeEvents.screenIsUnavailable else { return nil }
         // we use CGSHWCaptureWindowList because it can screenshot minimized windows, which CGWindowListCreateImage can't
         var windowId_ = wid
         var list = [CGImage]()

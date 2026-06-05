@@ -376,6 +376,7 @@ class App: NSApplication {
         SystemAppearanceEvents.observe()
         SystemScrollerStyleEvents.observe()
         InputSourceEvents.observe()
+        SleepWakeEvents.observe()
         Applications.initialDiscovery()
         KeyboardEvents.addEventHandlers()
         CursorEvents.observe()

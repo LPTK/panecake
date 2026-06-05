@@ -18,9 +18,14 @@ class SleepWakeEvents {
         workspace.addObserver(self, selector: #selector(handleWake), name: NSWorkspace.didWakeNotification, object: nil)
         workspace.addObserver(self, selector: #selector(handleScreensDidSleep), name: NSWorkspace.screensDidSleepNotification, object: nil)
         workspace.addObserver(self, selector: #selector(handleScreensDidWake), name: NSWorkspace.screensDidWakeNotification, object: nil)
+        // delivered immediately: by default, distributed notifications wait until the app is active, which it rarely is
         let distributed = DistributedNotificationCenter.default()
-        distributed.addObserver(self, selector: #selector(handleScreenLocked), name: NSNotification.Name("com.apple.screenIsLocked"), object: nil)
-        distributed.addObserver(self, selector: #selector(handleScreenUnlocked), name: NSNotification.Name("com.apple.screenIsUnlocked"), object: nil)
+        distributed.addObserver(self, selector: #selector(handleScreenLocked), name: NSNotification.Name("com.apple.screenIsLocked"), object: nil, suspensionBehavior: .deliverImmediately)
+        distributed.addObserver(self, selector: #selector(handleScreenUnlocked), name: NSNotification.Name("com.apple.screenIsUnlocked"), object: nil, suspensionBehavior: .deliverImmediately)
+        // seed the state in case the app (re)starts while already locked, so we don't capture-storm until the first unlock
+        if let dict = CGSessionCopyCurrentDictionary() as? [String: Any], (dict["CGSSessionScreenIsLocked"] as? Bool) == true {
+            setScreenIsLocked(true)
+        }
     }
 
     @objc private static func handleWake(_ notification: Notification) {
