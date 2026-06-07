@@ -534,7 +534,7 @@ class SettingsWindow: NSWindow {
         maxSize = NSSize(width: windowWidth, height: CGFloat.greatestFiniteMagnitude)
         setupWindow()
         setupView()
-        setFrameAutosaveName("SettingsWindow")
+        setFrameAutosaveNameSafely("SettingsWindow")
         Self.shared = self
     }
 

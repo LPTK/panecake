@@ -16,7 +16,7 @@ class FeedbackWindow: NSWindow {
         self.init(contentRect: .zero, styleMask: [.titled, .miniaturizable, .closable], backing: .buffered, defer: false)
         setupWindow()
         setupView()
-        setFrameAutosaveName("FeedbackWindow")
+        setFrameAutosaveNameSafely("FeedbackWindow")
         Self.shared = self
     }
 
