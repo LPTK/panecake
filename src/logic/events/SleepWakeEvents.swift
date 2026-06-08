@@ -40,6 +40,9 @@ class SleepWakeEvents {
 
     @objc private static func handleScreensDidWake(_ notification: Notification) {
         setScreensAreAsleep(false)
+        // display sleep, like system sleep, suspends our event taps long enough for macOS to disable them with
+        // kCGEventTapDisabledByTimeout; we re-enable them on resume (#5723)
+        handleWake(notification)
     }
 
     @objc private static func handleScreenLocked(_ notification: Notification) {
@@ -48,6 +51,8 @@ class SleepWakeEvents {
 
     @objc private static func handleScreenUnlocked(_ notification: Notification) {
         setScreenIsLocked(false)
+        // a locked/idle screen can let macOS disable our event taps (kCGEventTapDisabledByTimeout); re-enable on unlock (#5723)
+        reEnableAllTaps()
     }
 
     private static func setScreensAreAsleep(_ value: Bool) {
