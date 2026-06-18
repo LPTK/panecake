@@ -118,10 +118,31 @@ class TilesView {
         if keyCode == UInt16(kVK_UpArrow) { App.cycleSelection(.up); return .handled }
         if keyCode == UInt16(kVK_DownArrow) { App.cycleSelection(.down); return .handled }
         if keyCode == UInt16(kVK_Tab) { return .handled }
-        if matchesShortcut(event, "cancelShortcut") ||
-            matchesShortcut(event, "lockSearchShortcut") ||
-            matchesShortcut(event, "focusWindowShortcut") { return .passToShortcuts }
+        if matchesAnyWhenActiveShortcut(event, eventProducesText(event)) { return .passToShortcuts }
         return .passToField
+    }
+
+    /// Whether a key-down should count as a when-active shortcut (close / minimize / quit / focus /
+    /// cancel / …) *while the search field is being edited*, as opposed to plain typed text.
+    ///
+    /// The conflict this resolves: in search you release the activation modifiers to type, so a
+    /// shortcut bound to a bare printable key (e.g. the default lockSearch = Space) would otherwise steal the
+    /// keystroke and you could never type that character (#5781). The rule mirrors how every macOS text
+    /// field behaves: a bare printable keystroke is text. To trigger the shortcut you re-press the
+    /// activation (hold) modifiers and the key, exactly as you would outside search.
+    ///
+    /// So the "bare" arm (`event == shortcut`) is dropped for printable keys — but only when there
+    /// ARE hold modifiers to fall back on (otherwise the shortcut would be untriggerable), and
+    /// never for non-printable keys (Escape / Return / arrows, which can't be typed text) nor for
+    /// bindings that already carry Cmd/Ctrl (clearly a command, not text). The "with hold modifiers"
+    /// arm (`event == shortcut | hold`) always stands. A Cmd-inclusive hold modifier thus keeps the
+    /// whole Option+letter special-character layer (`œ`, accents) free for typing.
+    static func editingShortcutMatch(_ eventModifiers: UInt32, _ shortcutModifiers: UInt32, _ holdModifiers: UInt32, _ isPrintable: Bool) -> Bool {
+        let shortcutHasCommandModifier = (shortcutModifiers & (UInt32(cmdKey) | UInt32(controlKey))) != 0
+        let matchesBare = eventModifiers == shortcutModifiers
+        let matchesWithHold = eventModifiers == (shortcutModifiers | holdModifiers)
+        let bareWouldStealTypedText = isPrintable && !shortcutHasCommandModifier && holdModifiers != 0
+        return (bareWouldStealTypedText ? false : matchesBare) || matchesWithHold
     }
 
     private static func configureNoWindowLabel() {
@@ -197,13 +218,31 @@ class TilesView {
         (searchField.currentEditor() as? NSTextView)?.hasMarkedText() == true
     }
 
-    private static func matchesShortcut(_ event: NSEvent, _ shortcutId: String) -> Bool {
+    /// While editing the search field, any when-active shortcut (close / minimize / quit / fullscreen /
+    /// hide / focus / cancel / search / lock search) can be triggered by re-pressing the hold modifiers (e.g.
+    /// Cmd+Option+W); a bare printable key still types into the field. See `editingShortcutMatch`
+    private static func matchesAnyWhenActiveShortcut(_ event: NSEvent, _ isPrintable: Bool) -> Bool {
+        Preferences.staticShortcutKeys.contains { matchesShortcut(event, $0, isPrintable) }
+    }
+
+    private static func matchesShortcut(_ event: NSEvent, _ shortcutId: String, _ isPrintable: Bool) -> Bool {
         guard let shortcut = ControlsTab.shortcuts[shortcutId]?.shortcut else { return false }
         if shortcut.keyCode == .none || shortcut.carbonKeyCode != UInt32(event.keyCode) { return false }
         let holdModifiers = ControlsTab.shortcuts[Preferences.indexToName("holdShortcut", App.shortcutIndex)]?.shortcut.carbonModifierFlags.cleaned() ?? 0
         let eventModifiers = cocoaToCarbonFlags(event.modifierFlags).cleaned()
         let shortcutModifiers = shortcut.carbonModifierFlags.cleaned()
-        return eventModifiers == shortcutModifiers || eventModifiers == (shortcutModifiers | holdModifiers)
+        return editingShortcutMatch(eventModifiers, shortcutModifiers, holdModifiers, isPrintable)
+    }
+
+    /// Whether this key-down inserts text into the field (a letter / digit / punctuation / space) as
+    /// opposed to a control key (Escape / Return / Tab / arrows / function keys). Lets a plain typed
+    /// key beat a when-active shortcut bound to it. See `editingShortcutMatch`.
+    private static func eventProducesText(_ event: NSEvent) -> Bool {
+        guard let scalar = event.charactersIgnoringModifiers?.unicodeScalars.first else { return false }
+        let v = scalar.value
+        if v < 0x20 || v == 0x7F { return false }      // C0 control characters + delete
+        if v >= 0xF700 && v <= 0xF8FF { return false } // arrows / function keys (NSEvent reserved range)
+        return true
     }
 
     private static func updateSearchFieldEditability() {

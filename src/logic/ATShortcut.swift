@@ -56,6 +56,14 @@ class ATShortcut {
                 return true
             }
         }
+        // While editing the search field, a bare modifier-only shortcut (e.g. previousWindow = ⇧) is
+        // uppercasing input, not a command, so it must not fire on its own; require the hold modifiers
+        // too (e.g. ⌥⇧), mirroring `TilesView.editingShortcutMatch` for printable keyDown shortcuts (#5781).
+        // Modifier-only shortcuts arrive as `flagsChanged` (no keyDown), so they bypass
+        // `TilesView.handleSearchEditingKeyDown` and must be gated here instead.
+        if shortcut.keyCode == .none && TilesView.isSearchEditing {
+            return TilesView.editingShortcutMatch(modifiersCleaned, shortcutModifiersCleaned, holdModifiersCleaned, true)
+        }
         return modifiersCleaned == shortcutModifiersCleaned || modifiersCleaned == (shortcutModifiersCleaned | holdModifiersCleaned)
     }
 
