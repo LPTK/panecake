@@ -8,6 +8,10 @@ class DebugProfile {
     static let bulletPoint = "* "
     static let nestedSeparator = "\n  " + bulletPoint
 
+    /// Must be called on the main thread: it reads TIS/AppKit/model state that's main-thread-only. The
+    /// riskiest is `Preferences.all`, whose first access lazily inits `defaultValues` → `defaultShortcut(...)`
+    /// → ShortcutRecorder → `TISCopyCurrentASCIICapableKeyboardLayoutInputSource`, and TIS trips a libdispatch
+    /// main-queue precondition (SIGTRAP) off-main on macOS 26. The feedback window calls us on main.
     static func make() -> String {
         let tuples: [(String, String)] = [
             // app
@@ -106,9 +110,7 @@ class DebugProfile {
     }
 
     static func inputSource() -> String {
-        let r = DispatchQueue.main.sync {
-            InputSourceEvents.currentInputSource()
-        }
-        return r
+        // `currentInputSource()`'s TIS APIs require the main thread; `make()` guarantees we're on it.
+        return InputSourceEvents.currentInputSource()
     }
 }
