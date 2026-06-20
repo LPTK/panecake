@@ -289,6 +289,11 @@ class TilesView {
         }
         updateBackgroundView()
         TilesPanel.shared.contentView = contentView
+        // the tiles are recreated, since their subviews depend on the appearance style. The old ones own tooltips that
+        // NSToolTipManager may still reference: freeing them while a tooltip timer is in flight makes it message freed
+        // memory and crash in -[NSToolTipManager displayToolTip:]. So they are released after any such timer
+        let retiredViews = TilesView.recycledViews
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { withExtendedLifetime(retiredViews) {} }
         for i in 0..<TilesView.recycledViews.count {
             TilesView.recycledViews[i] = TileView()
         }
