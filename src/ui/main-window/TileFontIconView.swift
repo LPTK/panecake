@@ -1,26 +1,69 @@
 import Cocoa
 
+/// SF Symbols names. AltTab drew these as glyphs from a bundled copy of Apple's SF Pro font, which may not be
+/// redistributed; we draw the same symbols from the system instead
 enum Symbols: String {
-    case circledPlusSign = "􀁌"
-    case circledMinusSign = "􀁎"
-    case circledSlashSign = "􀕧"
-    case circledNumber0 = "􀀸"
-    case circledNumber10 = "􀓵"
-    case circledStar = "􀕬"
-    case filledCircledStar = "􀕭"
-    case circledInfo = "􀅴"
+    case circledPlusSign = "plus.circle"
+    case circledMinusSign = "minus.circle"
+    case circledSlashSign = "slash.circle"
+    case circledStar = "asterisk.circle"
+    case filledCircledStar = "asterisk.circle.fill"
+    case circledInfo = "info.circle"
+
+    /// SF Symbols has circled numbers from 0 to 50
+    static func circledNumber(_ number: Int) -> String {
+        (0...50).contains(number) ? "\(number).circle" : "circle"
+    }
+}
+
+/// tinted SF Symbols images, sized like the font glyphs they replace
+enum SymbolImages {
+    private struct CacheKey: Hashable {
+        var name: String
+        var size: CGFloat
+        var colorKey: String
+    }
+
+    private static var cache = [CacheKey: NSImage]()
+
+    static func pointSize(_ size: CGFloat) -> CGFloat {
+        (size * 0.85).rounded()
+    }
+
+    /// same cell as a glyph line of the font AltTab used, so layouts are unchanged
+    static func cellSize(_ size: CGFloat) -> NSSize {
+        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: pointSize(size)), .paragraphStyle: TileFontIconView.paragraphStyle]
+        let height = NSAttributedString(string: "0", attributes: attributes).size().height
+        return NSSize(width: image(Symbols.circledNumber(0), size, .black)?.size.width ?? height, height: height)
+    }
+
+    static func image(_ name: String, _ size: CGFloat, _ color: NSColor) -> NSImage? {
+        let key = CacheKey(name: name, size: size, colorKey: colorKey(color))
+        if let cached = cache[key] { return cached }
+        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: pointSize(size), weight: .regular))?.tinted(color) else { return nil }
+        cache[key] = image
+        return image
+    }
+
+    static func warm(_ names: [String], _ size: CGFloat, _ color: NSColor) {
+        names.forEach { _ = image($0, size, color) }
+    }
+
+    static func draw(_ image: NSImage, centeredIn cell: NSRect) {
+        let origin = NSPoint(x: (cell.midX - image.size.width / 2).rounded(), y: (cell.midY - image.size.height / 2).rounded())
+        image.draw(in: NSRect(origin: origin, size: image.size), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+    }
+
+    private static func colorKey(_ color: NSColor) -> String {
+        (color.usingColorSpace(.deviceRGB) ?? color).description
+    }
 }
 
 class TileFontIconView: NSView {
     enum Rendering {
         case symbol
         case badge
-    }
-
-    struct SymbolCacheKey: Hashable {
-        var symbol: String
-        var size: CGFloat
-        var colorKey: String
     }
 
     static let paragraphStyle = {
@@ -46,8 +89,6 @@ class TileFontIconView: NSView {
         let textHeight: CGFloat
     }
 
-    private static var symbolCache = [SymbolCacheKey: NSAttributedString]()
-
     static func badgeBaseSize(forIconSize iconSize: CGFloat) -> CGFloat {
         max((iconSize * BadgeSizing.containerFromIconRatio).rounded(), BadgeSizing.minContainerHeight)
     }
@@ -57,12 +98,11 @@ class TileFontIconView: NSView {
     private let symbolColor: NSColor
     private let badgeFillColor: NSColor
     private let badgeTextColor: NSColor
-    private let symbolFont: NSFont
     private let badgeFont: NSFont
     private let badgeContainerHeight: CGFloat
     private let badgeHorizontalPadding: CGFloat
     private var text = ""
-    private var cachedSymbolAttributedString: NSAttributedString?
+    private var symbolImage: NSImage?
     private var cachedBadgeAttributedString: NSAttributedString?
     private var cachedBadgeTextSize = NSSize.zero
 
@@ -90,14 +130,13 @@ class TileFontIconView: NSView {
         self.symbolColor = symbolColor
         self.badgeFillColor = badgeFillColor
         self.badgeTextColor = badgeTextColor
-        symbolFont = NSFont(name: "SF Pro Text", size: (size * 0.85).rounded())!
         let badgeMetrics = Self.badgeMetrics(size)
         badgeContainerHeight = badgeMetrics.containerHeight
         badgeHorizontalPadding = Self.badgeHorizontalPadding(badgeMetrics.containerHeight)
         badgeFont = NSFont.systemFont(ofSize: badgeMetrics.textHeight)
         text = initialText
         super.init(frame: .zero)
-        cachedSymbolAttributedString = rendering == .symbol ? cachedSymbolText(initialText) : nil
+        symbolImage = rendering == .symbol ? SymbolImages.image(initialText, size, symbolColor) : nil
         if rendering == .badge {
             cachedBadgeAttributedString = badgeAttributedText(initialText)
             cachedBadgeTextSize = cachedBadgeAttributedString!.size()
@@ -110,18 +149,6 @@ class TileFontIconView: NSView {
 
     override var isOpaque: Bool { false }
     override var intrinsicContentSize: NSSize { frame.size }
-
-    static func warmCaches(symbols: [Symbols], size: CGFloat, color: NSColor) {
-        let font = NSFont(name: "SF Pro Text", size: (size * 0.85).rounded())!
-        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: paragraphStyle]
-        let colorKey = symbolColorKey(color)
-        for symbol in symbols {
-            let key = SymbolCacheKey(symbol: symbol.rawValue, size: size, colorKey: colorKey)
-            if symbolCache[key] == nil {
-                symbolCache[key] = NSAttributedString(string: symbol.rawValue, attributes: attributes)
-            }
-        }
-    }
 
     func setText(_ text: String) {
         guard text.count <= 4 && rendering == .badge else { setFilledStar(); return }
@@ -153,7 +180,7 @@ class TileFontIconView: NSView {
         guard newText != text else { return }
         text = newText
         if rendering == .symbol {
-            cachedSymbolAttributedString = cachedSymbolText(newText)
+            symbolImage = SymbolImages.image(newText, symbolSize, symbolColor)
             frame.size = symbolSizeForCurrentText()
             invalidateIntrinsicContentSize()
         } else {
@@ -164,8 +191,8 @@ class TileFontIconView: NSView {
     }
 
     private func drawSymbol() {
-        guard let cachedSymbolAttributedString else { return }
-        cachedSymbolAttributedString.draw(at: .zero)
+        guard let symbolImage else { return }
+        SymbolImages.draw(symbolImage, centeredIn: bounds)
     }
 
     private func drawBadge() {
@@ -186,7 +213,7 @@ class TileFontIconView: NSView {
     }
 
     private func symbolSizeForCurrentText() -> NSSize {
-        cachedSymbolAttributedString?.size() ?? .zero
+        symbolImage == nil ? .zero : SymbolImages.cellSize(symbolSize)
     }
 
     private func badgeFrameSize(textWidth: CGFloat, text: String) -> NSSize {
@@ -228,17 +255,4 @@ class TileFontIconView: NSView {
         min(max((rawContainerHeight * BadgeSizing.textFromContainerRatio).rounded(), BadgeSizing.minTextHeight), BadgeSizing.maxTextHeight)
     }
 
-    private func cachedSymbolText(_ value: String) -> NSAttributedString {
-        let key = SymbolCacheKey(symbol: value, size: symbolSize, colorKey: Self.symbolColorKey(symbolColor))
-        if let cached = Self.symbolCache[key] {
-            return cached
-        }
-        let cached = NSAttributedString(string: value, attributes: [.font: symbolFont, .foregroundColor: symbolColor, .paragraphStyle: Self.paragraphStyle])
-        Self.symbolCache[key] = cached
-        return cached
-    }
-
-    private static func symbolColorKey(_ color: NSColor) -> String {
-        (color.usingColorSpace(.deviceRGB) ?? color).description
-    }
 }

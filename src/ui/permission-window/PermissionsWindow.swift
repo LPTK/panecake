@@ -63,7 +63,7 @@ class PermissionsWindow: NSWindow {
         ]
         if #available(macOS 10.15, *) {
             Self.screenRecordingView = PermissionView(
-                "screen-recording",
+                "display",
                 NSLocalizedString("Screen Recording", comment: ""),
                 NSLocalizedString("This permission is needed to show thumbnails and preview of open windows", comment: ""),
                 NSLocalizedString("Open Screen Recording Settings…", comment: ""),

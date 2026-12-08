@@ -2,9 +2,8 @@ import Cocoa
 import Darwin
 import LetsMove
 import ShortcutRecorder
-import AppCenterCrashes
 
-class App: AppCenterApplication {
+class App: NSApplication {
     /// periphery:ignore
     static let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
         reason: "Prevent App Nap to preserve responsiveness")
@@ -13,11 +12,10 @@ class App: AppCenterApplication {
     static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as! String
     static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as! String
     static let licence = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as! String
-    static let repository = "https://github.com/lwouis/alt-tab-macos"
-    static let website = "https://alt-tab.app"
+    static let repository = "https://github.com/LPTK/panecake"
+    static let upstreamRepository = "https://github.com/lwouis/alt-tab-macos"
     static let appIcon = CGImage.named("app.icns")
     override class var shared: App { super.shared as! App }
-    static var supportProjectAction: Selector { #selector(App.supportProject) }
     static var isTerminating = false
     static var appIsBeingUsed = false
     static var shortcutIndex = 0
@@ -25,8 +23,6 @@ class App: AppCenterApplication {
     private static var isFirstSummon = true
     private static var isVeryFirstSummon = true
     private static var pendingShowSettingsWindow = false
-    // periphery:ignore
-    private static var appCenterDelegate: AppCenterCrash?
     // don't queue multiple delayed rebuildUi() calls
     private static var delayedDisplayScheduled = 0
     private static let refreshOpenUiThrottler = Throttler(delayInMs: 200)
@@ -47,7 +43,7 @@ class App: AppCenterApplication {
 
     static func restart() {
         // we use -n to open a new instance, to avoid calling applicationShouldHandleReopen
-        // we use Bundle.main.bundlePath in case of multiple AltTab versions on the machine
+        // we use Bundle.main.bundlePath in case of multiple versions of the app on the machine
         printStackTrace()
         Process.launchedProcess(launchPath: "/usr/bin/open", arguments: ["-n", Bundle.main.bundlePath])
         App.shared.terminate(nil)
@@ -149,8 +145,8 @@ class App: AppCenterApplication {
         showPermissionsWindow()
     }
 
-    @objc static func supportProject() {
-        NSWorkspace.shared.open(URL(string: App.website + "/support")!)
+    @objc static func showUpstreamProject() {
+        NSWorkspace.shared.open(URL(string: App.upstreamRepository)!)
     }
 
     @objc static func showFeedbackPanel() {
@@ -396,16 +392,15 @@ class App: AppCenterApplication {
 //            App.showSettingsWindow()
         #endif
         UsageStats.prune()
-        Logger.info { "Finished launching AltTab" }
+        Logger.info { "Finished launching \(App.name)" }
     }
 }
 
 extension App: NSApplicationDelegate {
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        App.appCenterDelegate = AppCenterCrash()
         App.shared.disableRelaunchOnLogin()
         Logger.initialize()
-        Logger.info { "Launching AltTab \(App.version)" }
+        Logger.info { "Launching \(App.name) \(App.version)" }
         #if DEBUG
         UserDefaults.standard.set(true, forKey: "NSConstraintBasedLayoutVisualizeMutuallyExclusiveConstraints")
         #endif
@@ -413,6 +408,7 @@ extension App: NSApplicationDelegate {
         PFMoveToApplicationsFolderIfNecessary()
         #endif
         AXUIElement.setGlobalTimeout()
+        LegacySettingsImport.importIfNeeded()
         Preferences.initialize()
         BackgroundWork.preStart()
         SystemPermissions.ensurePermissionsAreGranted()

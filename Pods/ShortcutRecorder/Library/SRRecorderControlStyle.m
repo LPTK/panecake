@@ -732,8 +732,9 @@ NSUserInterfaceLayoutDirection SRRecorderControlStyleComponentsLayoutDirectionTo
                 NSString *resourceName = [NSString stringWithFormat:@"%@-info", aStyle.identifier];
                 NSData *data = [[NSDataAsset alloc] initWithName:resourceName bundle:SRBundle()].data;
 
+                // Panecake modification: builds without Xcode have no compiled asset catalog; data assets are loose files
                 if (!data)
-                    data = [[NSDataAsset alloc] initWithName:resourceName bundle:SRBundle()].data;
+                    data = [NSData dataWithContentsOfURL:[SRBundle() URLForResource:resourceName withExtension:@"json"]];
 
                 if (!data)
                     [NSException raise:NSInternalInconsistencyException format:@"Missing %@", resourceName];

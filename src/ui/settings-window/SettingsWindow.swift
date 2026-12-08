@@ -309,7 +309,6 @@ private enum SettingsSearch {
 private struct SettingsSectionDefinition {
     let id: String
     let title: String
-    let imageName: String
     let systemSymbolName: String
     let view: NSView
 }
@@ -507,7 +506,7 @@ class SettingsWindow: NSWindow {
     private let rightScrollView = NSScrollView()
     private let sectionsDocumentView = SettingsFlippedView(frame: .zero)
     private let sectionsStack = NSStackView()
-    private let supportButton = AboutTab.makeSupportProjectButton()
+    private let upstreamButton = AboutTab.makeUpstreamProjectButton()
     private let resetButton = NSButton(title: NSLocalizedString("Reset settings and restart…", comment: ""), target: nil, action: nil)
     private let quitButton = NSButton(title: String(format: NSLocalizedString("Quit %@", comment: "%@ is AltTab"), App.name), target: nil, action: #selector(NSApplication.terminate(_:)))
     private var sections = [SettingsSection]()
@@ -665,7 +664,7 @@ class SettingsWindow: NSWindow {
             sidebarScrollView.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: 12),
             sidebarScrollView.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: Self.sidebarHorizontalPadding - 2),
             sidebarScrollView.trailingAnchor.constraint(equalTo: parent.trailingAnchor, constant: -(Self.sidebarHorizontalPadding - 2)),
-            sidebarScrollView.bottomAnchor.constraint(equalTo: supportButton.topAnchor, constant: -10),
+            sidebarScrollView.bottomAnchor.constraint(equalTo: upstreamButton.topAnchor, constant: -10),
         ])
     }
 
@@ -674,13 +673,13 @@ class SettingsWindow: NSWindow {
     }
 
     private func setupSupportButton(_ parent: NSView) {
-        supportButton.toolTip = supportButton.title
-        supportButton.translatesAutoresizingMaskIntoConstraints = false
-        parent.addSubview(supportButton)
+        upstreamButton.toolTip = upstreamButton.title
+        upstreamButton.translatesAutoresizingMaskIntoConstraints = false
+        parent.addSubview(upstreamButton)
         NSLayoutConstraint.activate([
-            supportButton.centerXAnchor.constraint(equalTo: parent.centerXAnchor),
-            supportButton.bottomAnchor.constraint(equalTo: resetButton.topAnchor, constant: -20),
-            supportButton.widthAnchor.constraint(lessThanOrEqualTo: parent.widthAnchor, constant: -Self.sidebarHorizontalPadding * 2),
+            upstreamButton.centerXAnchor.constraint(equalTo: parent.centerXAnchor),
+            upstreamButton.bottomAnchor.constraint(equalTo: resetButton.topAnchor, constant: -20),
+            upstreamButton.widthAnchor.constraint(lessThanOrEqualTo: parent.widthAnchor, constant: -Self.sidebarHorizontalPadding * 2),
         ])
     }
 
@@ -713,23 +712,18 @@ class SettingsWindow: NSWindow {
 
     private func sectionDefinitions() -> [SettingsSectionDefinition] {
         [
-            SettingsSectionDefinition(id: "appearance", title: NSLocalizedString("Appearance", comment: ""), imageName: "appearance", systemSymbolName: "paintpalette", view: AppearanceTab.initTab()),
-            SettingsSectionDefinition(id: "controls", title: NSLocalizedString("Controls", comment: ""), imageName: "controls", systemSymbolName: "command", view: ControlsTab.initTab()),
-            SettingsSectionDefinition(id: "general", title: NSLocalizedString("General", comment: ""), imageName: "general", systemSymbolName: "gearshape", view: GeneralTab.initTab()),
-            SettingsSectionDefinition(id: "exceptions", title: NSLocalizedString("Exceptions", comment: ""), imageName: "exceptions", systemSymbolName: "hand.raised", view: ExceptionsTab.initTab()),
+            SettingsSectionDefinition(id: "appearance", title: NSLocalizedString("Appearance", comment: ""), systemSymbolName: "paintpalette", view: AppearanceTab.initTab()),
+            SettingsSectionDefinition(id: "controls", title: NSLocalizedString("Controls", comment: ""), systemSymbolName: "command", view: ControlsTab.initTab()),
+            SettingsSectionDefinition(id: "general", title: NSLocalizedString("General", comment: ""), systemSymbolName: "gearshape", view: GeneralTab.initTab()),
+            SettingsSectionDefinition(id: "exceptions", title: NSLocalizedString("Exceptions", comment: ""), systemSymbolName: "hand.raised", view: ExceptionsTab.initTab()),
         ]
     }
 
     private func sidebarImage(_ definition: SettingsSectionDefinition) -> NSImage {
-        if #available(macOS 11.0, *), let image = NSImage(systemSymbolName: definition.systemSymbolName, accessibilityDescription: nil) {
-            let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .medium)
-            let configured = image.withSymbolConfiguration(config) ?? image
-            configured.isTemplate = true
-            return configured
-        }
-        let image = NSImage.initCopy(definition.imageName)
-        image.isTemplate = true
-        return image
+        let image = NSImage(systemSymbolName: definition.systemSymbolName, accessibilityDescription: nil) ?? NSImage()
+        let configured = image.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 13, weight: .medium)) ?? image
+        configured.isTemplate = true
+        return configured
     }
 
     private func addSection(_ definition: SettingsSectionDefinition) {

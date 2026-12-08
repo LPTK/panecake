@@ -2,11 +2,8 @@ import Cocoa
 import Foundation
 
 class FeedbackWindow: NSWindow {
-    static let token: String = {
-        // token is encoded to/from base64 to avoid github noticing it and revoking it
-        let base64Token = Bundle.main.object(forInfoDictionaryKey: "FeedbackToken") as! String
-        return String(data: Data(base64Encoded: base64Token)!, encoding: .utf8)!
-    }()
+    /// GitHub truncates or rejects longer new-issue URLs
+    private static let maxIssueUrlLength = 8000
     static var shared: FeedbackWindow?
     var issueTitle: TextArea!
     var body: TextArea!
@@ -42,7 +39,7 @@ class FeedbackWindow: NSWindow {
         let header = NSStackView(views: [appIcon, appText])
         header.translatesAutoresizingMaskIntoConstraints = false
         header.spacing = GridView.interPadding
-        sendButton = NSButton(title: NSLocalizedString("Send", comment: ""), target: nil, action: #selector(sendCallback))
+        sendButton = NSButton(title: "Continue on GitHub…", target: nil, action: #selector(sendCallback))
         sendButton.keyEquivalent = "\r"
         let buttons = StackView([
             NSButton(title: NSLocalizedString("Cancel", comment: ""), target: nil, action: #selector(cancel)),
@@ -51,9 +48,9 @@ class FeedbackWindow: NSWindow {
         buttons.spacing = GridView.interPadding
         issueTitle = TextArea(80, 1, NSLocalizedString("Title", comment: ""), checkEmptyFields)
         body = TextArea(80, 12, NSLocalizedString("I think the app could be improved with…", comment: ""), checkEmptyFields)
-        debugProfile = NSButton(checkboxWithTitle: NSLocalizedString("Send debug profile (CPU, memory, etc)", comment: ""), target: nil, action: nil)
+        debugProfile = NSButton(checkboxWithTitle: "Include debug profile (CPU, memory, etc)", target: nil, action: nil)
         debugProfile.state = .on
-        let warning = BoldLabel("ℹ️ " + NSLocalizedString("All data from this form will be made public, as a ticket on github.com", comment: ""))
+        let warning = BoldLabel("ℹ️ " + "Your browser will open a new GitHub issue with this text, for you to review and submit publicly")
         let view = GridView([
             [header],
             [NSView()],
@@ -79,37 +76,25 @@ class FeedbackWindow: NSWindow {
         close()
     }
 
+    /// the issue is created by the user in their browser; the app holds no GitHub credentials
     @objc private func sendCallback() {
-        URLSession.shared.dataTask(with: prepareRequest(), completionHandler: { data, response, error in
-            if error != nil || response == nil || (response as! HTTPURLResponse).statusCode != 201 {
-                Logger.error { "HTTP call failed. response:\(response) error:\(error) data:\(data.flatMap { String(data: $0, encoding: .utf8) })" }
-            }
-        }).resume()
+        let withProfile = issueUrl(assembleBody(debugProfile.state == .on))
+        let url = withProfile.absoluteString.count <= Self.maxIssueUrlLength ? withProfile : issueUrl(assembleBody(false))
+        NSWorkspace.shared.open(url)
         issueTitle.stringValue = ""
         body.stringValue = ""
         close()
     }
 
-    private func prepareRequest() -> URLRequest {
-        var request = URLRequest(url: URL(string: "https://api.github.com/repos/lwouis/alt-tab-macos/issues")!)
-        request.httpMethod = "POST"
-        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.addValue("application/json", forHTTPHeaderField: "Accept")
-        // access token of the alt-tab-macos-bot github account, with scope repo > public_repo
-        request.addValue("token " + FeedbackWindow.token, forHTTPHeaderField: "Authorization")
-        request.httpBody = try! JSONSerialization.data(withJSONObject: [
-            "title": issueTitle.stringValue,
-            "body": assembleBody(),
-        ])
-        return request
+    private func issueUrl(_ issueBody: String) -> URL {
+        var components = URLComponents(string: App.repository + "/issues/new")!
+        components.queryItems = [URLQueryItem(name: "title", value: issueTitle.stringValue), URLQueryItem(name: "body", value: issueBody)]
+        return components.url!
     }
 
-    private func assembleBody() -> String {
-        var result = ""
-        result += "_This issue was opened by a bot after a user submitted feedback through the in-app form._"
-        result += "\n\n__Message:__"
-        result += "\n\n> " + body.stringValue.replacingOccurrences(of: "\n", with: "\n> ")
-        if debugProfile.state == .on {
+    private func assembleBody(_ includeDebugProfile: Bool) -> String {
+        var result = body.stringValue
+        if includeDebugProfile {
             result += "\n\n<details>\n<summary><strong>Debug profile</strong></summary>\n<p>"
             result += "\n\n" + DebugProfile.make()
             result += "\n\n" + "</p>\n</details>"

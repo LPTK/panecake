@@ -222,7 +222,7 @@ class TilesView {
         layoutCache.iconWidth = iconCellSize.width
         layoutCache.iconHeight = iconCellSize.height
         layoutCache.comfortableReadabilityWidth = TileView.widthOfComfortableReadability()
-        TileFontIconView.warmCaches(symbols: [.circledPlusSign, .circledMinusSign, .circledSlashSign, .circledNumber0, .circledNumber10, .circledStar], size: Appearance.fontHeight, color: Appearance.fontColor)
+        SymbolImages.warm([Symbols.circledPlusSign, .circledMinusSign, .circledSlashSign, .circledStar].map(\.rawValue) + (0...9).map(Symbols.circledNumber), Appearance.fontHeight, Appearance.fontColor)
     }
 
     static func updateBackgroundView() {

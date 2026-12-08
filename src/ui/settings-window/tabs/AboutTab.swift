@@ -24,27 +24,27 @@ class AboutTab {
         appIcon.translatesAutoresizingMaskIntoConstraints = false
         appInfo.spacing = GridView.interPadding
         appInfo.alignment = .centerY
-        let supportProject = makeSupportProjectButton()
-        let rows = [[appInfo], [supportProject]]
+        let upstreamProject = makeUpstreamProjectButton()
+        let rows = [[appInfo], [upstreamProject]]
         let grid = GridView(rows, 0)
         if centerHero {
             grid.cell(atColumnIndex: 0, rowIndex: 0).xPlacement = .center
         }
-        let supportProjectCell = grid.cell(atColumnIndex: 0, rowIndex: showFeedbackButton ? 2 : 1)
-        supportProjectCell.xPlacement = .center
+        let upstreamProjectCell = grid.cell(atColumnIndex: 0, rowIndex: showFeedbackButton ? 2 : 1)
+        upstreamProjectCell.xPlacement = .center
         if fitToContent {
             grid.fit()
         }
         return grid
     }
 
-    static func makeSupportProjectButton() -> NSButton {
-        let button = makeButtonWithIcon(NSLocalizedString("Support this project", comment: ""), App.supportProjectAction, "heart.fill", .red, App.self)
-        styleSupportProjectButton(button)
+    static func makeUpstreamProjectButton() -> NSButton {
+        let button = makeButtonWithIcon("Based on AltTab by lwouis", #selector(App.showUpstreamProject), "arrow.triangle.branch", nil, App.self)
+        styleUpstreamProjectButton(button)
         return button
     }
 
-    private static func styleSupportProjectButton(_ button: NSButton) {
+    private static func styleUpstreamProjectButton(_ button: NSButton) {
         button.bezelStyle = .rounded
         button.translatesAutoresizingMaskIntoConstraints = false
     }
@@ -146,7 +146,7 @@ class AboutWindow: NSPanel {
         let weekCount = UsageStats.count("triggers", since: now.addingTimeInterval(-7 * 24 * 3600))
         let monthCount = UsageStats.count("triggers", since: now.addingTimeInterval(-30 * 24 * 3600))
         let yearCount = UsageStats.count("triggers", since: now.addingTimeInterval(-365 * 24 * 3600))
-        let markdown = "## \(NSLocalizedString("Usage", comment: ""))\n\nYou have used AltTab:\n\u{2022} \(weekCount) times in the past week\n\u{2022} \(monthCount) times in the past month\n\u{2022} \(yearCount) times in the past year"
+        let markdown = "## \(NSLocalizedString("Usage", comment: ""))\n\nYou have used \(App.name):\n\u{2022} \(weekCount) times in the past week\n\u{2022} \(monthCount) times in the past month\n\u{2022} \(yearCount) times in the past year"
         usageTextView.textStorage!.setAttributedString(Markdown.toAttributedString(markdown))
         usageTextView.layoutManager!.ensureLayout(for: usageTextView.textContainer!)
         let usedRect = usageTextView.layoutManager!.usedRect(for: usageTextView.textContainer!)

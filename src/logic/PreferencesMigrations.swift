@@ -8,18 +8,22 @@ class PreferencesMigrations {
         }
     }
 
+    /// migrations are keyed on AltTab versions; Panecake has its own version numbers, so we record the AltTab version
+    /// whose preferences format it uses instead
+    static let preferencesFormatVersion = "10.12.0"
+
     static func migratePreferences() {
         let preferencesKey = "preferencesVersion"
         if let versionInPlist = UserDefaults.standard.string(forKey: preferencesKey) {
-            if versionInPlist != "#VERSION#" && versionInPlist.compare(App.version, options: .numeric) != .orderedDescending {
+            if versionInPlist != "#VERSION#" && versionInPlist.compare(preferencesFormatVersion, options: .numeric) != .orderedDescending {
                 updateToNewPreferences(versionInPlist)
             }
         }
-        UserDefaults.standard.set(App.version, forKey: preferencesKey)
+        UserDefaults.standard.set(preferencesFormatVersion, forKey: preferencesKey)
     }
 
     private static func updateToNewPreferences(_ versionInPlist: String) {
-        Logger.debug { "App-version:\(App.version), Plist-version:\(versionInPlist)" }
+        Logger.debug { "Format-version:\(preferencesFormatVersion), Plist-version:\(versionInPlist)" }
         for (version, migration) in [
             ("10.2.0", migrateBlacklistToExceptions),
             ("9.0.0", migrateShortcutIndexes),

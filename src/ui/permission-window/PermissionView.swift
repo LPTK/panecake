@@ -8,8 +8,8 @@ class PermissionView: StackView {
     var status: NSTextField!
     var permissionStatus = PermissionStatus.notGranted
 
-    convenience init(_ iconName: String, _ title: String, _ justification: String, _ buttonText: String, _ buttonUrl: String, _ skipCheckbox: NSView? = nil) {
-        let icon = NSImageView(image: NSImage.initCopy(iconName))
+    convenience init(_ symbolName: String, _ title: String, _ justification: String, _ buttonText: String, _ buttonUrl: String, _ skipCheckbox: NSView? = nil) {
+        let icon = NSImageView(image: Self.icon(symbolName))
         icon.translatesAutoresizingMaskIntoConstraints = false
         icon.fit()
         let title = BoldLabel(title)
@@ -40,6 +40,12 @@ class PermissionView: StackView {
         layer!.cornerRadius = GridView.interPadding / 2
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
+    }
+
+    /// system symbol, rather than bundling copies of Apple's System Settings icons
+    private static func icon(_ symbolName: String) -> NSImage {
+        let symbol = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 24, weight: .regular))
+        return symbol?.tinted(.systemBlue) ?? NSImage()
     }
 
     func updatePermissionStatus(_ permissionStatus: PermissionStatus) {

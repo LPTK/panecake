@@ -2,7 +2,7 @@ import Cocoa
 
 class StatusIconsView: FlippedView {
     struct Icon {
-        var symbol: String
+        var image: NSImage?
         var tooltip: String?
         var visible = false
     }
@@ -12,15 +12,16 @@ class StatusIconsView: FlippedView {
     static let fullscreenIdx = 2
     static let minimizedIdx = 3
 
-    private static let defaultSymbols: [(Symbols, String?)] = [
-        (.circledNumber0, nil),
-        (.circledSlashSign, NSLocalizedString("App is hidden", comment: "")),
-        (.circledPlusSign, NSLocalizedString("Window is fullscreen", comment: "")),
-        (.circledMinusSign, NSLocalizedString("Window is minimized", comment: "")),
+    private static let defaultSymbols: [(String, String?)] = [
+        (Symbols.circledNumber(0), nil),
+        (Symbols.circledSlashSign.rawValue, NSLocalizedString("App is hidden", comment: "")),
+        (Symbols.circledPlusSign.rawValue, NSLocalizedString("Window is fullscreen", comment: "")),
+        (Symbols.circledMinusSign.rawValue, NSLocalizedString("Window is minimized", comment: "")),
     ]
 
     var icons: [Icon]
-    private let attrs: [NSAttributedString.Key: Any]
+    private let size = Appearance.fontHeight
+    private let color = Appearance.fontColor
     private var visibleCount = 0
     private var tooltipsDirty = true
     /// Single-character cell size, cached at init for the layout cache
@@ -31,12 +32,8 @@ class StatusIconsView: FlippedView {
     }
 
     override init(frame: NSRect) {
-        let font = NSFont(name: "SF Pro Text", size: (Appearance.fontHeight * 0.85).rounded())!
-        let paragraphStyle = TileFontIconView.paragraphStyle
-        attrs = [.font: font, .foregroundColor: Appearance.fontColor, .paragraphStyle: paragraphStyle]
-        icons = Self.defaultSymbols.map { Icon(symbol: $0.0.rawValue, tooltip: $0.1) }
-        let measure = NSAttributedString(string: Symbols.circledNumber0.rawValue, attributes: attrs)
-        iconCellSize = measure.size()
+        icons = Self.defaultSymbols.map { Icon(image: SymbolImages.image($0.0, Appearance.fontHeight, Appearance.fontColor), tooltip: $0.1) }
+        iconCellSize = SymbolImages.cellSize(Appearance.fontHeight)
         super.init(frame: frame)
     }
 
@@ -53,15 +50,12 @@ class StatusIconsView: FlippedView {
     }
 
     func setSpaceStar() {
-        icons[Self.spaceIdx].symbol = Symbols.circledStar.rawValue
+        icons[Self.spaceIdx].image = SymbolImages.image(Symbols.circledStar.rawValue, size, color)
         icons[Self.spaceIdx].tooltip = NSLocalizedString("Window is on every Space", comment: "")
     }
 
     func setSpaceNumber(_ number: Int) {
-        let (base, offset) = number <= 9
-            ? (Symbols.circledNumber0.rawValue, number * 2)
-            : (Symbols.circledNumber10.rawValue, number - 10)
-        icons[Self.spaceIdx].symbol = String(UnicodeScalar(Int(base.unicodeScalars.first!.value) + offset)!)
+        icons[Self.spaceIdx].image = SymbolImages.image(Symbols.circledNumber(number), size, color)
         icons[Self.spaceIdx].tooltip = String(format: NSLocalizedString("Window is on Space %d", comment: ""), number)
     }
 
@@ -108,7 +102,9 @@ class StatusIconsView: FlippedView {
             guard icon.visible else { continue }
             offset += iconWidth
             let x = isLTR ? frame.width - offset : offset - iconWidth
-            icon.symbol.draw(at: NSPoint(x: x, y: yOffset), withAttributes: attrs)
+            if let image = icon.image {
+                SymbolImages.draw(image, centeredIn: NSRect(x: x, y: yOffset, width: iconWidth, height: iconHeight))
+            }
         }
     }
 }
