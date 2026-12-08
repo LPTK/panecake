@@ -5,7 +5,8 @@ It is free software, under the [GPL-3.0](LICENCE.md).
 
 Panecake is a fork of [AltTab](https://github.com/lwouis/alt-tab-macos) by lwouis and its contributors, based on
 AltTab 10.12.0. It is not affiliated with or endorsed by the AltTab project. All the features of AltTab 10.12.0 are
-kept, including the additional shortcuts, and the window-capture code was reworked so the app stays light on macOS 26.
+kept, including the additional shortcuts, the window-capture code was reworked so the app stays light on macOS 26, and
+bug fixes from later AltTab versions were backported.
 
 ## Changes from AltTab 10.12.0
 
@@ -22,8 +23,14 @@ Modified by LPTK, December 2026 (GPL-3.0 section 5a notice). Main changes:
 - **Fewer captures.** At most 2 captures run at a time, queued captures for the same window are merged, nothing is
   captured in the background while the screen is locked or asleep, and Space or display changes only refresh windows
   on visible Spaces.
-- **Crash fix**, backported from AltTab 11.1.0 (upstream commit `f4a54c8`): window state is read on the main thread
-  before capturing, instead of from capture worker threads.
+- **Bug fixes backported from AltTab 11.** Panecake includes 37 fixes that AltTab made before its June 2026 rework,
+  adapted to the 10.12.0 code where needed: crash fixes, more reliable window focusing (across Spaces, when
+  un-minimizing, and in Slack and other Electron apps), no interference with unlocking the Mac with an Apple Watch,
+  shortcuts and gestures that keep working after sleep and unlock, and fixes to shortcut conflicts, search, drag and drop
+  onto thumbnails and the menubar icon. These commits keep their original author and name the upstream commit they come
+  from (`git log --grep "cherry picked from"`). Fixes for features that only exist in AltTab 11 aren't included. The
+  capture rework above also includes AltTab 11.1.0's fix for a data race crash (upstream commit `f4a54c8`): window state
+  is read on the main thread before capturing, instead of from capture worker threads.
 - **New name, icons and app ID** (`io.github.lptk.panecake`). On first launch, Panecake imports your AltTab settings
   and usage statistics.
 - **No network services.** The Sparkle updater, the App Center crash reporter and the feedback form's upstream bot
@@ -61,7 +68,7 @@ This writes `build/Panecake.app`, signed ad hoc. Options, as environment variabl
 To notarize a Developer ID build, after storing credentials with `xcrun notarytool store-credentials`:
 
 ```bash
-xcrun notarytool submit build/Panecake-1.0.0.zip --keychain-profile <profile> --wait
+xcrun notarytool submit build/Panecake-1.1.0.zip --keychain-profile <profile> --wait
 xcrun stapler staple build/Panecake.app
 ```
 
