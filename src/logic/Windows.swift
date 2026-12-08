@@ -39,6 +39,14 @@ class Windows {
         sort()
     }
 
+    /// The windows a Space or screen change gives a reason to recapture in the background: those on a Space now on
+    /// screen. Each capture costs the OS several permission checks, and recapturing every window on every change
+    /// floods it (upstream #6025, #6067). Other windows keep their thumbnail until the switcher opens, which recaptures all.
+    /// Call Spaces.refresh() first so visibleSpaces is current
+    static func onVisibleSpaces() -> [Window] {
+        list.filter { $0.spaceIds.contains { Spaces.visibleSpaces.contains($0) } }
+    }
+
     static func updateIsFullscreenOnCurrentSpace() {
         let windowsOnCurrentSpace = list.filter { !$0.isWindowlessApp }
         for window in windowsOnCurrentSpace {

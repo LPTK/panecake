@@ -3,40 +3,75 @@ import ScreenCaptureKit
 
 @available(macOS 14.0, *)
 class WindowCaptureScreenshots {
-    // SCShareableContent.getExcludingDesktopWindows is expensive for the OS; we cache as much as possible
-    static var cachedSCWindows = [SCWindow]()
+    // SCShareableContent.getExcludingDesktopWindows is expensive for the OS; we cache as much as possible.
+    // It's read and written from screenshotsQueue, which is concurrent (8 wide), so access goes through a lock
+    private static let cacheLock = NSLock()
+    private static var _cachedSCWindows = [SCWindow]()
+    static var cachedSCWindows: [SCWindow] {
+        get { cacheLock.lock(); defer { cacheLock.unlock() }; return _cachedSCWindows }
+        set { cacheLock.lock(); _cachedSCWindows = newValue; cacheLock.unlock() }
+    }
+
+    /// Window state snapshotted on the main thread. Windows.list, Window properties, Screens.all and the thumbnails
+    /// layout are mutated on main; reading them from screenshotsQueue (8-way concurrent) races with that and can
+    /// corrupt the heap (crash in Windows.appendWindow; upstream fixed it in v11.1.0, f4a54c8)
+    struct CaptureRequest {
+        let wid: CGWindowID
+        let pixelSize: CGSize?
+        let isFullscreen: Bool
+    }
 
     static func oneTimeScreenshots(_ windowsToScreenshot: [Window], _ source: RefreshCausedBy) {
-        let windows = windowsToScreenshot.compactMap { $0.cgWindowId }
-        guard !windows.isEmpty else { return }
+        var requests = [CGWindowID: CaptureRequest]()
+        for window in windowsToScreenshot {
+            guard let wid = window.cgWindowId, let size = window.size else { continue }
+            requests[wid] = CaptureRequest(wid: wid, pixelSize: capturePixelSize(window, size), isFullscreen: window.isFullscreen)
+        }
+        guard !requests.isEmpty else { return }
         BackgroundWork.screenshotsQueue.addOperation {
             guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
-            let (cachedWindows, notCachedWindows) = sortCachedAndNotCached(windows)
+            let (cachedWindows, notCachedWindows) = sortCachedAndNotCached(Array(requests.keys))
             Logger.debug { "cached:\(cachedWindows.map { $0.windowID }) notCached:\(notCachedWindows)" }
-            handleCachedWindows(cachedWindows, source)
-            handleNotCachedWindows(notCachedWindows, source)
+            handleCachedWindows(cachedWindows, requests, source)
+            handleNotCachedWindows(notCachedWindows, requests, source)
         }
     }
 
-    private static func handleCachedWindows(_ cachedWindows: [SCWindow], _ source: RefreshCausedBy) {
+    /// pixels to capture: full size for Preview, otherwise as small as the thumbnails need. Main thread only
+    private static func capturePixelSize(_ window: Window, _ size: CGSize) -> CGSize? {
+        let scaleFactor = window.screenId.flatMap { Screens.all[$0] }?.backingScaleFactor ?? NSScreen.preferred.backingScaleFactor
+        // window.size is logical; it doesn't change with the scaleFactor, but the number of pixels to capture does
+        let originalSize = CGSize(width: size.width * scaleFactor, height: size.height * scaleFactor)
+        guard originalSize.width > 0, originalSize.height > 0 else { return nil }
+        if Preferences.previewSelectedWindow { return originalSize }
+        let maxSize = TilesPanel.maxPossibleThumbnailSize
+        guard maxSize.width > 0, maxSize.height > 0 else { return nil }
+        let scale = min(1.0, maxSize.width / originalSize.width, maxSize.height / originalSize.height)
+        return CGSize(width: (originalSize.width * scale).rounded(), height: (originalSize.height * scale).rounded())
+    }
+
+    private static func handleCachedWindows(_ cachedWindows: [SCWindow], _ requests: [CGWindowID: CaptureRequest], _ source: RefreshCausedBy) {
         guard !cachedWindows.isEmpty else { return }
         for cachedWindow in cachedWindows {
-            oneTimeCapture(cachedWindow, source)
+            guard let request = requests[cachedWindow.windowID] else { continue }
+            oneTimeCapture(cachedWindow, request, source)
         }
     }
 
-    private static func handleNotCachedWindows(_ notCachedWindows: [CGWindowID], _ source: RefreshCausedBy) {
+    private static func handleNotCachedWindows(_ notCachedWindows: [CGWindowID], _ requests: [CGWindowID: CaptureRequest], _ source: RefreshCausedBy) {
         guard !notCachedWindows.isEmpty else { return }
         SCShareableContent.getExcludingDesktopWindows(true, onScreenWindowsOnly: false) { shareableContent, error in
             guard let shareableContent, error == nil else { Logger.error { "\(shareableContent == nil) \(error)" }; return }
             guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
-            // this callback is executed on an undetermined queue; we move execution to main-thread
+            // this callback is executed on an undetermined queue; we move execution to screenshotsQueue
             BackgroundWork.screenshotsQueue.addOperation {
-                cachedSCWindows = shareableContent.windows
+                let windows = shareableContent.windows
+                cachedSCWindows = windows
                 guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
                 for notCachedWindow in notCachedWindows {
-                    if let cachedWindow = (cachedSCWindows.first { $0.windowID == notCachedWindow }) {
-                        oneTimeCapture(cachedWindow, source)
+                    guard let request = requests[notCachedWindow] else { continue }
+                    if let cachedWindow = (windows.first { $0.windowID == notCachedWindow }) {
+                        oneTimeCapture(cachedWindow, request, source)
                     } else {
                         Logger.debug { "wid:\(notCachedWindow) was not found in SCShareableContent windows" }
                     }
@@ -46,10 +81,11 @@ class WindowCaptureScreenshots {
     }
 
     private static func sortCachedAndNotCached(_ windows: [CGWindowID]) -> ([SCWindow], [CGWindowID]) {
+        let cache = cachedSCWindows
         var cachedWindows = [SCWindow]()
         var notCachedWindows = [CGWindowID]()
         for window in windows {
-            if let cachedWindow = (cachedSCWindows.first { $0.windowID == window }) {
+            if let cachedWindow = (cache.first { $0.windowID == window }) {
                 cachedWindows.append(cachedWindow)
             } else {
                 notCachedWindows.append(window)
@@ -58,22 +94,63 @@ class WindowCaptureScreenshots {
         return (cachedWindows, notCachedWindows)
     }
 
-    private static func oneTimeCapture(_ scWindow: SCWindow, _ source: RefreshCausedBy) {
-        guard !App.isTerminating, let window = (Windows.list.first { $0.cgWindowId == scWindow.windowID }), window.size != nil else { return }
-        let config = SCStreamConfiguration.forWindow(scWindow, window, false)
+    private static func oneTimeCapture(_ scWindow: SCWindow, _ request: CaptureRequest, _ source: RefreshCausedBy) {
+        guard !App.isTerminating else { return }
+        let wid = request.wid
+        let config = SCStreamConfiguration.forCapture(request.pixelSize)
         let filter = SCContentFilter(desktopIndependentWindow: scWindow)
-        ActiveWindowCaptures.increment()
+        let isFullscreen = request.isFullscreen
+        // SCK calls return before the OS answers, so screenshotsQueue can't bound them; the gate does
+        ActiveWindowCaptures.run(wid) { finish in
+            guard shouldStillCapture(source) else { finish(); return }
+            // captureSampleBuffer creates and destroys a capture stream per call, which leaks WindowServer
+            // memory and floods it with "Screenshots via streams are inefficient" (upstream #5786, #5861).
+            // captureScreenshot (macOS 26+) creates no stream, but fails on fullscreen windows whose Space is
+            // inactive (SCStreamError -3811), so only those stay on captureSampleBuffer
+            if #available(macOS 26.0, *), !isFullscreen {
+                captureScreenshot(filter, config, wid, source, finish)
+            } else {
+                captureSampleBuffer(filter, config, wid, source, finish)
+            }
+        }
+    }
+
+    private static func shouldStillCapture(_ source: RefreshCausedBy) -> Bool {
+        guard !App.isTerminating else { return false }
+        if source == .refreshOnlyThumbnailsAfterShowUi { return App.appIsBeingUsed }
+        return App.appIsBeingUsed || !SleepWakeEvents.screenIsUnavailable
+    }
+
+    @available(macOS 26.0, *)
+    private static func captureScreenshot(_ filter: SCContentFilter, _ streamConfig: SCStreamConfiguration, _ wid: CGWindowID, _ source: RefreshCausedBy, _ finish: @escaping () -> Void) {
+        let config = SCScreenshotConfiguration()
+        config.width = streamConfig.width
+        config.height = streamConfig.height
+        config.showsCursor = false
+        config.dynamicRange = .sdr
+        SCScreenshotManager.captureScreenshot(contentFilter: filter, configuration: config) { output, error in
+            finish()
+            // no captureSampleBuffer fallback: it would silently reintroduce the stream churn this avoids
+            guard let cgImage = output?.sdrImage, error == nil else { Logger.error { "wid:\(wid) \(output == nil) \(error)" }; return }
+            deliver(wid, source, .cgImage(cgImage))
+        }
+    }
+
+    private static func captureSampleBuffer(_ filter: SCContentFilter, _ config: SCStreamConfiguration, _ wid: CGWindowID, _ source: RefreshCausedBy, _ finish: @escaping () -> Void) {
         SCScreenshotManager.captureSampleBuffer(contentFilter: filter, configuration: config) { sampleBuffer, error in
-            ActiveWindowCaptures.decrement()
-            guard let sampleBuffer, error == nil else { Logger.error { "\(window.debugId) \(sampleBuffer == nil) \(error)" }; return }
+            finish()
+            guard let sampleBuffer, error == nil else { Logger.error { "wid:\(wid) \(sampleBuffer == nil) \(error)" }; return }
+            guard let pixelBuffer = sampleBuffer.pixelBuffer() ?? sampleBuffer.imageBuffer else { Logger.error { "wid:\(wid) no pixelBuffer" }; return }
+            deliver(wid, source, .pixelBuffer(pixelBuffer))
+        }
+    }
+
+    private static func deliver(_ wid: CGWindowID, _ source: RefreshCausedBy, _ contents: CALayerContents) {
+        guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
+        DispatchQueue.main.async {
             guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
-            let pixelBuffer: CVPixelBuffer? = sampleBuffer.pixelBuffer() ?? sampleBuffer.imageBuffer
-            guard let pixelBuffer else { Logger.error { "\(window.debugId) no pixelBuffer" }; return }
-            DispatchQueue.main.async {
-                guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
-                if let window = (Windows.list.first { $0.cgWindowId == scWindow.windowID }) {
-                    window.refreshThumbnail(.pixelBuffer(pixelBuffer))
-                }
+            if let window = (Windows.list.first { $0.cgWindowId == wid }) {
+                window.refreshThumbnail(contents)
             }
         }
     }
@@ -81,14 +158,15 @@ class WindowCaptureScreenshots {
 
 class WindowCaptureScreenshotsPrivateApi {
     static func oneTimeScreenshots(_ eligibleWindows: [Window], _ source: RefreshCausedBy) {
-        for window in eligibleWindows {
-            BackgroundWork.screenshotsQueue.addOperation { [weak window] in
+        // window ids are read here, on the main thread; Window properties must not be read from screenshotsQueue
+        for wid in eligibleWindows.compactMap({ $0.cgWindowId }) {
+            BackgroundWork.screenshotsQueue.addOperation {
                 guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
-                guard let wid = window?.cgWindowId, let cgImage = oneTimeCapture(wid) else { return }
+                guard let cgImage = oneTimeCapture(wid) else { return }
                 guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
-                DispatchQueue.main.async { [weak window] in
+                DispatchQueue.main.async {
                     guard source != .refreshOnlyThumbnailsAfterShowUi || App.appIsBeingUsed else { return }
-                    window?.refreshThumbnail(.cgImage(cgImage))
+                    (Windows.list.first { $0.cgWindowId == wid })?.refreshThumbnail(.cgImage(cgImage))
                 }
             }
         }
@@ -98,9 +176,10 @@ class WindowCaptureScreenshotsPrivateApi {
         guard !App.isTerminating else { return nil }
         // we use CGSHWCaptureWindowList because it can screenshot minimized windows, which CGWindowListCreateImage can't
         var windowId_ = wid
-        ActiveWindowCaptures.increment()
-        let list = CGSHWCaptureWindowList(CGS_CONNECTION, &windowId_, 1, [.ignoreGlobalClipShape, .bestResolution, .fullSize]).takeRetainedValue() as! [CGImage]
-        ActiveWindowCaptures.decrement()
+        var list = [CGImage]()
+        ActiveWindowCaptures.runSync {
+            list = CGSHWCaptureWindowList(CGS_CONNECTION, &windowId_, 1, [.ignoreGlobalClipShape, .bestResolution, .fullSize]).takeRetainedValue() as! [CGImage]
+        }
         return list.first
     }
 }
@@ -231,9 +310,13 @@ class WindowCaptureScreenshotsPrivateApi {
 
 @available(macOS 12.3, *)
 extension SCStreamConfiguration {
-    static func forWindow(_ scWindow: SCWindow, _ window: Window, _ video: Bool) -> SCStreamConfiguration {
+    /// pixelSize is computed on the main thread by the caller; this runs on screenshotsQueue and must not read Window state
+    static func forCapture(_ pixelSize: CGSize?) -> SCStreamConfiguration {
         let config = SCStreamConfiguration()
-        config.setWindowSize(scWindow, window)
+        if let pixelSize {
+            config.width = Int(pixelSize.width)
+            config.height = Int(pixelSize.height)
+        }
         config.pixelFormat = kCVPixelFormatType_32BGRA
         config.showsCursor = false
         // if video {
@@ -247,34 +330,6 @@ extension SCStreamConfiguration {
         // }
         // config.scalesToFit = true
         return config
-    }
-
-    private func windowScaleFactor(_ window: Window) -> CGFloat {
-        if let screenId = window.screenId,
-           let screen = Screens.all[screenId] {
-            return screen.backingScaleFactor
-        }
-        return NSScreen.preferred.backingScaleFactor
-    }
-
-    private func setWindowSize(_ scWindow: SCWindow, _ window: Window) {
-        let scaleFactor = windowScaleFactor(window)
-        // we use window.size and not scWindow.frame, as scWindow is cached thus its size can be stale. window.size is always up-to-date
-        let size = window.size! // we checked non-nil earlier, up the stack
-        // window.size shows logical size. It doesn't change when the scaleFactor changes. We need to correct for this as we need to capture more and less pixels depending on DPI
-        let originalSize = NSSize(width: size.width * scaleFactor, height: size.height * scaleFactor)
-        guard originalSize.width > 0, originalSize.height > 0 else { return }
-        if Preferences.previewSelectedWindow {
-            width = Int(originalSize.width)
-            height = Int(originalSize.height)
-        } else {
-            // capture screenshots as small as needed for the thumbnails
-            let maxSize = TilesPanel.maxPossibleThumbnailSize
-            guard maxSize.width > 0, maxSize.height > 0 else { return }
-            let scale = min(1.0, maxSize.width / originalSize.width, maxSize.height / originalSize.height)
-            width = Int((originalSize.width * scale).rounded())
-            height = Int((originalSize.height * scale).rounded())
-        }
     }
 }
 
@@ -305,10 +360,100 @@ extension CMSampleBuffer {
     }
 }
 
+/// Gate on in-flight window captures (backported from upstream v11.8+), and the counter main.swift drains at quit
+/// (macOS pops permission dialogs for a capture still outstanding when the process dies).
+/// replayd serves screenshot requests one at a time, so more than 2 in flight only makes each wait inside the OS,
+/// where a switcher that closed can no longer drop them. Measured upstream: 43 windows land in the same 1.7s with
+/// 2 in flight as with 16, while each capture comes back 4x sooner.
 class ActiveWindowCaptures {
-    private static var _count: Int32 = 0
+    typealias Capture = (@escaping () -> Void) -> Void
+    private static let maxInFlight = 2
+    private static let maxWaiting = 256
+    /// a capture the OS never answers must not hold its slot forever
+    private static let watchdogSeconds = 5.0
+    private static let lock = NSLock()
+    private static var inFlight = 0
+    /// requests not yet sent to the OS; a newer request for the same window replaces the queued one in place
+    private static var waiting = [(key: CGWindowID, capture: Capture)]()
 
-    static func increment() { OSAtomicIncrement32(&_count) }
-    static func decrement() { OSAtomicDecrement32(&_count) }
-    static func value() -> Int { Int(OSAtomicAdd32(0, &_count)) }
+    static func run(_ key: CGWindowID, _ capture: @escaping Capture) {
+        lock.lock()
+        guard !App.isTerminating else { lock.unlock(); return }
+        guard inFlight < maxInFlight else {
+            enqueue(key, capture)
+            lock.unlock()
+            return
+        }
+        inFlight += 1
+        lock.unlock()
+        start(capture)
+    }
+
+    /// For the synchronous private-API path: a blocking call can't lose its answer, and its 8-wide queue is the bound
+    static func runSync(_ capture: () -> Void) {
+        lock.lock()
+        guard !App.isTerminating else { lock.unlock(); return }
+        inFlight += 1
+        lock.unlock()
+        capture()
+        release()
+    }
+
+    static func value() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return inFlight
+    }
+
+    private static func enqueue(_ key: CGWindowID, _ capture: @escaping Capture) {
+        if let i = (waiting.firstIndex { $0.key == key }) {
+            waiting[i].capture = capture
+        } else if waiting.count < maxWaiting {
+            waiting.append((key, capture))
+        } else {
+            Logger.warning { "dropped a window capture at the \(maxWaiting)-request waiting cap" }
+        }
+    }
+
+    private static func start(_ capture: @escaping Capture) {
+        let done = FinishOnce()
+        let watchdog = DispatchWorkItem {
+            guard done.claim() else { return }
+            Logger.warning { "a window capture never answered after \(Int(watchdogSeconds))s; releasing its slot" }
+            release()
+        }
+        let finish = {
+            watchdog.cancel()
+            if done.claim() { release() }
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + watchdogSeconds, execute: watchdog)
+        capture(finish)
+    }
+
+    private static func release() {
+        lock.lock()
+        inFlight -= 1
+        var next: Capture?
+        if App.isTerminating {
+            waiting.removeAll()
+        } else if !waiting.isEmpty {
+            next = waiting.removeFirst().capture
+            inFlight += 1
+        }
+        lock.unlock()
+        if let next { start(next) }
+    }
+
+    private class FinishOnce {
+        private let lock = NSLock()
+        private var claimed = false
+
+        func claim() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            if claimed { return false }
+            claimed = true
+            return true
+        }
+    }
 }
